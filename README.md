@@ -2,7 +2,7 @@
 
 **James Kurz** · Independent Researcher · [james.kurz@gmail.com](mailto:james.kurz@gmail.com) · [ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675)
 
-Forcing every vertex of a dense random graph to share the exact same degree eliminates degree-count randomness, yet leaves the chromatic number on the same fluctuation scale and limiting law as in the matched Erdős-Rényi graph. This paper establishes an unconditional masked interpolation inequality that transfers Wasserstein-1 distances and standard deviations directly from binomial random graphs to uniform regular graphs, pairs it with a self-contained regular-space switching proof for the saturated and jammed phases, and proves a quantitative square-root binomial sandwich across all polynomial sublinear degrees.
+Give every node in a dense random network the exact same number of connections, and you strip away all random variation in node degrees. One might expect the minimum number of colors needed to separate neighboring nodes to settle down as well, yet it keeps the same spread and bell-curve behavior as in an unconstrained random network of the same average density. Here we prove an unconditional comparison inequality that carries coloring distributions and standard deviations straight across from unconstrained random graphs to regular ones, pair it with a direct proof inside the regular model, and bracket the chromatic number across every polynomial degree scale.
 
 [Read the paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Lean 4 core formalization](lean/) · [Python verification suite](scripts/verify_chi_gnd.py)
 
