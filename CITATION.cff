@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite the paper and the version of the accompanying software you used."
+title: "The Chromatic Number of Dense Random Regular Graphs"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/jameskurz-personal/chromatic-number-random-regular-graphs"
+license: "MIT"
+authors:
+  - family-names: Kurz
+    given-names: James
+    affiliation: Independent Researcher
+    email: james.kurz@gmail.com
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+abstract: >-
+  Proves an unconditional universal Wasserstein-1 and standard-deviation
+  coupling of order (ln n)^4 / p between the chromatic number of uniform
+  d-regular graphs and Erdős-Rényi random graphs across c / ln n <= p <= 1 - c',
+  transfers interior, endpoint, and sublinear Gaussian limit laws and
+  all-order concentration widths, proves self-contained regular-space
+  saturated and jammed central limit theorems via protected reserve
+  switching, and proves a quantitative square-root binomial sandwich,
+  O(sqrt(d ln n)) window, and sharp centre for all polynomial sublinear
+  degrees n^xi <= d = o(n). Accompanied by a Lean 4.37.0 core formalization
+  (ChiGnd, 78 audited theorems, standard axioms only) and a zero-dependency
+  Python 3 verification suite.
+keywords:
+  - random-regular-graphs
+  - chromatic-number
+  - central-limit-theorem
+  - wasserstein-coupling
+  - probability-theory
+  - lean4
+  - formal-verification
+preferred-citation:
+  type: article
+  title: "The Chromatic Number of Dense Random Regular Graphs"
+  version: "1.0.0"
+  authors:
+    - family-names: Kurz
+      given-names: James
+      affiliation: Independent Researcher
+      email: james.kurz@gmail.com
+      orcid: "https://orcid.org/0009-0005-1784-7675"
+  year: 2026

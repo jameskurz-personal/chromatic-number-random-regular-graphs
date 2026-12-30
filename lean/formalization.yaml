@@ -1,0 +1,249 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "ChiGnd: Core Coupling, LP Stability, Switching, and Transfer Library for Dense Random Regular Graphs"
+  description: >-
+    Companion Lean 4.37.0 + Mathlib library (`ChiGnd`) verifying 78 audited theorems
+    (149 proved declarations: 87 theorems and 62 lemmas across 6 `module`-headed files
+    totaling 4,550 lines: ChiGnd.lean, Audit.lean, ChiGnd/MasterCoupling.lean,
+    ChiGnd/FractionalLP.lean, ChiGnd/ProtectedSwitching.lean, and ChiGnd/Transfers.lean).
+    Zero errors, zero warnings, zero sorry, zero admit, zero native_decide, and zero
+    custom axioms; every audited declaration depends strictly on
+    [propext, Classical.choice, Quot.sound].
+    Scope: this library formally checks the deterministic, finite-probability,
+    basic-solution LP certificate, protected-switching, binomial-sandwich algebra,
+    and W_1/TV/sandwich distributional-transfer core supporting the manuscript.
+    It does not formalize the paper-only asymptotic random-graph concentration
+    estimates (trace-moment concentration, dense degree-sequence enumeration of
+    Liebenau-Wormald and McKay, cited Erdos-Renyi chromatic limit laws, peeling and
+    fragment sampling, or asymptotic sublinear colour repair), which are proved on
+    paper in ../paper/paper.pdf.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.CO
+    - math.PR
+  msc2020:
+    - 05C15
+    - 05C80
+    - 60C05
+    - 60F05
+
+sources:
+  - title: "The Chromatic Number of Dense Random Regular Graphs"
+    authors:
+      - James Kurz
+    id: "chromatic-number-random-regular-graphs-v1"
+    type: paper
+    location: "https://github.com/jameskurz-personal/chromatic-number-random-regular-graphs"
+    relationship: partial_formalization
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, Independent Researcher).
+      This Lean 4.37.0 package formalizes 78 audited theorems (149 proved declarations,
+      4,550 lines across 6 module-headed files) covering discrete Kantorovich-Rubinstein
+      duality and SD stability, sparse-certificate A_1/A_2 bounds, unmasking and six-pair
+      telescope identities, basic-solution LP certificate stability for chi_f^(b),
+      protected switching and sublinear binomial-sandwich algebra, and quantitative
+      W_1/TV/sandwich distributional transfers, using strictly [propext, Classical.choice,
+      Quot.sound]. The asymptotic random-graph concentration proofs in the manuscript
+      remain paper-only outside this Lean formalization.
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - large-language-models
+      tool_setup: >-
+        Human-directed mathematical formulation, Python finite verification, and
+        Lean 4.37.0 formalization orchestrated by James Kurz with Lean 4.37.0
+        kernel verification.
+  notes: >-
+    Developed by James Kurz with substantial AI assistance. Every theorem in lean/
+    is checked by the Lean 4.37.0 kernel using only standard axioms; the author has
+    not checked every line of every written asymptotic proof in the manuscript by
+    hand, and the manuscript has not yet undergone external human peer review.
+
+status:
+  scope: >-
+    Partial formalization covering the deterministic, finite-probability, LP stability,
+    protected-switching, and W_1/TV/sandwich transfer core (6 module-headed files,
+    4,550 lines, 149 declarations: 87 theorems and 62 lemmas, 78 audited theorems in
+    Audit.lean). Asymptotic random-graph concentration proofs remain paper-only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+
+statements:
+  - name: "ChiGnd.FinProb.abs_sd_sub_sd_le_l2Dist"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1 / Section 2"
+    status: proved
+    note: "Standard-deviation stability |sd(X) - sd(Y)| <= ||X - Y||_2 on finite probability spaces."
+  - name: "ChiGnd.FinProb.cond_expect_var_le_l2"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 2"
+    status: proved
+    note: "Conditional variance contraction Var(E[X | e]) <= E[(X - M)^2] for constant-fiber M."
+  - name: "ChiGnd.FinProb.kr_duality_fin_le"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 2"
+    status: proved
+    note: "Discrete Kantorovich-Rubinstein upper bound |E_p[phi] - E_q[phi]| <= sum |Delta CDF|."
+  - name: "ChiGnd.FinProb.kr_duality_fin_attained"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 2"
+    status: proved
+    note: "Attainment of discrete Kantorovich-Rubinstein duality by an explicit 1-Lipschitz witness."
+  - name: "ChiGnd.FinProb.w1_sd_reference_shift"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(b)"
+    status: proved
+    note: "Reference-shift triangle stability for both W_1 and standard deviation."
+  - name: "ChiGnd.A1_bound_of_cert"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(a) / Section 3.1"
+    status: proved
+    note: "Sparse-certificate first-difference bound A_1(phi o f) <= w."
+  - name: "ChiGnd.A2_bound_of_cert"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(a) / Section 3.1"
+    status: proved
+    note: "Sparse-certificate mixed second-difference bound A_2(phi o f) <= 16 w delta / n + 8 w^2 / n^2."
+  - name: "ChiGnd.pushforward_iter_bound"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 2.2"
+    status: proved
+    note: "M-step switching kernel density induction bound."
+  - name: "ChiGnd.unmasking_prod_identity"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Lemma 2.3(c)"
+    status: proved
+    note: "Exact multi-pair Bernoulli unmasking ratio identity."
+  - name: "ChiGnd.six_pair_deletion_first_gap"
+    file: "ChiGnd/MasterCoupling.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 2.3"
+    status: proved
+    note: "Six-pair deletion-before-addition telescope gap u - v in {1, 2, 3}."
+  - name: "ChiGnd.exact_cover_of_capped_cover"
+    file: "ChiGnd/FractionalLP.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 3.3"
+    status: proved
+    note: "Constructive hereditary trimming of a b-capped fractional cover to an exact cover."
+  - name: "ChiGnd.chiFCapped_insert_bounds"
+    file: "ChiGnd/FractionalLP.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 3.3"
+    status: proved
+    note: "Basic-solution LP insertion bounds 0 <= chi_f^(b)(G union D') - chi_f^(b)(G) <= sum pairLoad."
+  - name: "ChiGnd.frac_A1_bound"
+    file: "ChiGnd/FractionalLP.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(c) / Section 3.3"
+    status: proved
+    note: "Fractional chromatic first-difference bound A_1(phi o chi_f^(b)) <= n b / 2."
+  - name: "ChiGnd.frac_A2_bound"
+    file: "ChiGnd/FractionalLP.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(c) / Section 3.3"
+    status: proved
+    note: "Basic-solution LP mixed-difference stability A_2(phi o chi_f^(b)) <= 5 b^3."
+  - name: "ChiGnd.protected_two_switch_preserves_deg"
+    file: "ChiGnd/ProtectedSwitching.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 6.2"
+    status: proved
+    note: "Exact degree, edge-count, and simplicity preservation under protected 2-switches."
+  - name: "ChiGnd.alternating_six_cycle_preserves_deg"
+    file: "ChiGnd/ProtectedSwitching.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 2.1"
+    status: proved
+    note: "Exact degree, edge-count, and simplicity preservation under alternating 6-cycles."
+  - name: "ChiGnd.protected_mass_upper_bound"
+    file: "ChiGnd/ProtectedSwitching.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 6.2"
+    status: proved
+    note: "Protected-switch upper mass contraction bound."
+  - name: "ChiGnd.protected_mass_lower_bound"
+    file: "ChiGnd/ProtectedSwitching.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 6.2"
+    status: proved
+    note: "Protected-switch lower mass contraction bound."
+  - name: "ChiGnd.binomial_sandwich_two_sided"
+    file: "ChiGnd/ProtectedSwitching.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 3(a) / Section 7.1"
+    status: proved
+    note: "Two-sided sublinear alternating-odds binomial sandwich p(1 +/- 3 C_0 sqrt(L/d))."
+  - name: "ChiGnd.colouring_count_ge_ceil_packing"
+    file: "ChiGnd/ProtectedSwitching.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 2(a)-(b)"
+    status: proved
+    note: "Deterministic ceiling colouring lower bound n <= k * l + w."
+  - name: "ChiGnd.kolmogorov_le_sqrt_w1"
+    file: "ChiGnd/Transfers.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Section 5"
+    status: proved
+    note: "Quantitative Kolmogorov distance bound via W_1 against any L_Phi-Lipschitz target CDF."
+  - name: "ChiGnd.standardized_clt_transfer_of_w1"
+    file: "ChiGnd/Transfers.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Corollaries 1.1-1.3"
+    status: proved
+    note: "Full standardized CLT transfer under W_1(X_n, Y_n) / sigma_n -> 0."
+  - name: "ChiGnd.int_whp_transfer_of_coupling"
+    file: "ChiGnd/Transfers.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 1(d)"
+    status: proved
+    note: "Integer total-variation high-probability event transfer via W_1 coupling."
+  - name: "ChiGnd.list_gap_sandwich_transfer"
+    file: "ChiGnd/Transfers.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Corollary 1.4(b)"
+    status: proved
+    note: "Monotone sandwich transfer for list-chromatic gap 0 <= ch(R) - chi(R) <= g + w."
+  - name: "ChiGnd.dp_ratio_sandwich_transfer"
+    file: "ChiGnd/Transfers.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Corollary 1.4(a)"
+    status: proved
+    note: "Monotone sandwich transfer for correspondence-chromatic ratio chi_DP(R) <= (C_1 / C_2) chi(R)."
+  - name: "ChiGnd.window_sandwich_transfer"
+    file: "ChiGnd/Transfers.lean"
+    source_id: "chromatic-number-random-regular-graphs-v1"
+    source_label: "Theorem 3(b)"
+    status: proved
+    note: "Monotone sandwich transfer for sublinear concentration windows chi(R) in [a, b + w]."
+
+review:
+  status: self-assessed
+  notes: >-
+    Mechanically checked by the Lean 4.37.0 kernel (`lake build` + `lake env lean Audit.lean`)
+    with 0 errors, 0 warnings, and strictly standard axioms [propext, Classical.choice,
+    Quot.sound] across all 78 audited theorems. Not externally peer-reviewed.

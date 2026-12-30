@@ -1,0 +1,1469 @@
+\documentclass[11pt,a4paper]{article}
+\PassOptionsToPackage{hyphens}{url}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\arabic{maintheorem}}
+\newtheorem{maincorollary}{Corollary}[maintheorem]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sd}{\operatorname{sd}}
+\newcommand{\dtv}{d_{\mathrm{TV}}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\bfone}{\mathbf{1}}
+\newcommand{\ch}{\mathrm{ch}}
+\newcommand{\chiDP}{\chi_{\mathrm{DP}}}
+\newcommand{\chif}{\chi_f}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\Def}{\operatorname{Def}}
+\newcommand{\dMob}{\delta_{\mathrm{Mob}}}
+
+\title{\Large\bfseries The Chromatic Number of Dense Random Regular Graphs}
+
+\author{James Kurz\thanks{Independent Researcher. Email: \texttt{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Companion Lean~4.37.0 core formalization: \texttt{lean/} (\texttt{ChiGnd}). Zero-dependency Python suite: \texttt{scripts/verify\_chi\_gnd.py} and \texttt{verify\_all.sh}.}}
+
+\date{December 2026}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{tocdepth}{2}
+\allowdisplaybreaks
+\emergencystretch=2em
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $R = G_{n,d}$ be a uniformly random simple labelled $d$-regular graph on $n$ vertices with $nd$ even, let $p = d/(n - 1)$, $q = 1 - p$, $\lambda = -\ln q$, $L = \ln n$, $P = G(n, p)$, and $M = G(n, nd/2)$. We prove three main theorems governing the chromatic number $\chi(R)$ and related colouring parameters across dense and polynomial sublinear degrees.
+
+First, we establish an unconditional masked interpolation inequality for graph functionals admitting sparse optimal certificates. For any monotone unit-step functional with certificates of at most $w$ pairs and maximum degree at most $\delta$, uniformly over $c/L \le p \le 1 - c'$ we obtain
+\[
+  W_1\bigl(f(R), f(P)\bigr)
+  = O\Bigl(\frac{L^3 w}{n} + \frac{w\delta/n + w^2/n^2}{p}\Bigr).
+\]
+For the chromatic number this yields the unconditional coupling
+\[
+  W_1\bigl(\chi(R), \chi(P)\bigr) + \bigl|\sd\chi(R) - \sd\chi(P)\bigr| = O(L^4/p),
+\]
+and the same against $M$ and any reference $p_0 = p + O(1/n)$, with no chromatic input or phase assumption. A basic-solution linear programming refinement gives the fixed-density fractional chromatic bound $W_1(\chif(R), \chif(P)) + |\sd\chif(R) - \sd\chif(P)| = O(L^4)$, while the same method yields $\dtv(\alpha(R), \alpha(P)) = O(L^5/n)$ and $O(L^6)$ control of clipped matching scores. Combined with Erd\H{o}s--R\'enyi limit laws, these bounds transfer Gaussian central limit theorems and all-order concentration widths to $\chi(R)$ across the fixed-density interior, sparse-top endpoints, and logarithmic-factor sublinear densities, and transfer the fractional chromatic central limit theorem on $\theta \in [\delta, 1 - \delta]$.
+
+Second, directly in the regular probability space and without importing Erd\H{o}s--R\'enyi chromatic limit theorems, we prove exact integer colouring identities and Gaussian central limit theorems for $\chi(R)$ throughout the saturated phase ($A < x < 1$) and the jammed phase ($A < 1$, $0 < x < x_-$) via protected red/blue reserve switching, prove the unconditional packing variance $\Exp\nu_a = c_a + o(1)$ and $\Var\nu_a \sim \mu_a$ across all $0 < x < 1$, and prove $n^{1/2 - \varepsilon}$ non-concentration along infinitely many even orders $n$ with exact fixed-ratio degrees $d = 2\lfloor p_* n/2\rfloor = \lfloor p_* n\rfloor$.
+
+Third, for every fixed $\xi > 0$ and all polynomial sublinear degrees $n^\xi \le d = o(n)$, we prove a quantitative binomial sandwich $G(n, p(1 - C\sqrt{L/d})) \subseteq R \subseteq G(n, p(1 + C\sqrt{L/d}))$ whp, deduce a deterministic $O(\sqrt{dL})$ concentration window for both $\chi(R)$ and $\chi(P)$, determine the sharp sublinear centre $\chi(R) = n\lambda/[2(\ln(n\lambda) - \ln\ln(n\lambda) - \ln 2 + o(1))]$ whp, and transfer third-order list-chromatic and correspondence-chromatic upper bounds at fixed density.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction, Unified Notation, and Main Results}
+\label{sec:intro}
+% =====================================================================
+
+Let $R = G_{n,d}$ denote a uniformly chosen simple labelled $d$-regular graph on vertex set $[n] := \{1, \dots, n\}$ for $nd$ even, and let $P = G(n, p)$ and $M = G(n, nd/2)$ denote the matched binomial and uniform fixed-edge Erd\H{o}s--R\'enyi models at density $p := d/(n - 1)$. Determining how fixing every vertex degree alters the chromatic number $\chi(R)$ relative to $\chi(P)$ and $\chi(M)$ is a natural counterpart to the fluctuation theory of Erd\H{o}s--R\'enyi colourings.
+
+For linear degrees bounded away from $0$ and $n$, Gao, Isaev, and McKay~\cite[Theorem~3.3]{GaoIsaevMcKay2022} established the leading asymptotic $\chi(R) \sim n/(2\log_b n)$ with $b = (1 - d/n)^{-1}$. In the binomial model $G(n, p)$ at fixed density, Heckel~\cite[Corollary~2(a)]{Heckel2018} pinned down the colouring rate $n/\chi(G(n, p))$ to $o(1)$ precision for $p \le 1 - e^{-2}$, Heckel and Riordan~\cite[Theorem~5]{HeckelRiordan2023} proved non-concentration on intervals of length $n^{1/2 - \varepsilon}$ along infinitely many orders, and recent work by the author~\cite{Kurz2026ChiV62,Kurz2026ChiV7} established all-order concentration widths, interior Gaussian central limit theorems (including across the intra-cycle packing transition), and sparse-top endpoint limit laws for $G(n, p)$ and $G(n, m)$. Conditioning on the total edge count $e(G) = nd/2$ does not fix individual vertex degrees, and an $o(1)$ failure probability in $G(n, p)$ cannot simply be divided by the probability of regularity, which is exponentially small of order $e^{-\Theta(n\ln n)}$.
+
+For sublinear growing degrees $d = o(n)$, Ben-Shimon and Krivelevich~\cite[Theorem~1.2]{BenShimonKrivelevich2007} established two-point concentration of $\chi(R)$ for $d = o(n^{1/5})$, while Coja-Oghlan, Isaev, Kang, and Zakharov~\cite[Corollary~1.2]{COIKZ2026} studied sharp concentration in the fixed-edge model. Qualitative binomial sandwiching of $G_{n,d}$ was established across all $d \ge C(\varepsilon)\ln n$ by Behague, Il'kovi\v{c}, and Montgomery~\cite[Theorem~1.1]{BehagueIlkovicMontgomery2025} (see also Gao, Isaev, and McKay~\cite[Theorems~1.2, 2.2, 2.6]{GaoIsaevMcKay2026} and Portier~\cite[Theorem~1.4]{Portier2026}), leaving open explicit square-root rates $p(1 \pm C\sqrt{\ln n / d})$ matching the extreme binomial degree fluctuations (compare the discussion preceding~\cite[Conjecture~1.3]{BehagueIlkovicMontgomery2025}).
+
+This paper develops three complementary methods for $G_{n,d}$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item A \emph{masked interpolation inequality} (Section~\ref{sec:interp}) that compares $R = G_{n,d}$ directly to $P = G(n, p)$ through a masked random graph $X_t$, hiding degree-preserving alternating path switches inside the mask and bounding the derivative by first and mixed second differences supported on optimal certificates. This requires no chromatic theorem, no dense degree-sequence enumeration formula, and no hypothesis on the phase.
+\item A \emph{protected red/blue reserve switching} construction directly in the regular probability space (Sections~\ref{sec:paths}--\ref{sec:completion}), which yields self-contained exact integer colouring formulas and Gaussian limit laws in the saturated and jammed phases without importing Erd\H{o}s--R\'enyi chromatic limit theorems.
+\item A \emph{constant-length alternating-walk embedding} (Section~\ref{sec:sublinear}) that establishes the quantitative square-root sandwich $p(1 \pm C\sqrt{L/d})$, an $O(\sqrt{dL})$ concentration window, and the sharp sublinear centre across all polynomial sublinear degrees $n^\xi \le d = o(n)$.
+\end{enumerate}
+
+The deterministic, finite-probability, basic-solution linear-programming, switching, and distributional-transfer core supporting these arguments is machine-checked in a companion Lean~4.37.0 formalization (\texttt{lean/}, \texttt{ChiGnd}; Section~\ref{sec:verify}), alongside a zero-dependency Python~3 finite verification suite (\texttt{scripts/verify\_chi\_gnd.py}); the asymptotic random-graph concentration estimates rest on the mathematical proofs in this paper.
+
+\subsection{Unified notation}
+\label{sec:notation}
+
+All limits are as $n \to \infty$, and all logarithms $\ln$ are natural unless subscripted. An event holds \emph{with high probability} (\emph{whp}) if its probability tends to~$1$. For real random variables $U, V$, $W_1(U, V) := \inf \Exp|U - V|$ is the Wasserstein-$1$ distance over couplings, $\dtv(U, V)$ is total variation distance, and $\sd(U) := \sqrt{\Var(U)}$ is standard deviation. We write $(u)_v := u(u - 1)\cdots(u - v + 1)$ for the falling factorial and $\Phi$ for the standard normal distribution function. Table~\ref{tab:notation} fixes distinct symbols across all sections to avoid notational collisions.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Definition and scope \\
+\midrule
+$R, P, M$ & Uniform regular graph $G_{n,d}$ ($nd$ even), binomial $G(n, p)$, and edge slice $G(n, nd/2)$ \\
+$p, q, \lambda, L$ & $p = d/(n - 1)$, $q = 1 - p$, $\lambda = -\ln q$, $L = \ln n$ \\
+$H_n, A_n, A$ & $H_n = 1/\lambda$, $A_n = 2/\lambda$; when $p \to p_* \in (0, 1)$, $A = \lim A_n = 2/[-\ln(1 - p_*)]$ \\
+$\pi_i, \mu_i$ & $\pi_i = q^{\binom{i}{2}}$, $\mu_i = \binom{n}{i}\pi_i$ (using $q_* = 1 - p_*$ when evaluating at a reference $p_*$) \\
+$a, b, \ell, f$ & Top independent-set sizes: $a$ maximal with $\mu_a \ge 1/\ln L$ (or $\lfloor\alpha_0\rfloor$), $b = a - 1$, $\ell = a - 2$, $f = a - 3$ \\
+$x_n, s_0, k_0, B_0$ & $x_n = \ln\mu_a / L$, $s_0 = A\ln(n/s_0)$, $k_0 = n/s_0$, $B_0 = s_0^2/A$ \\
+$N_i, \nu_i, c_i$ & Independent $i$-set count $N_i$, maximum disjoint $i$-set packing $\nu_i$, independent-menu mean $c_i = \Exp_I[\nu_i]$ \\
+$D$ & Sparse-top endpoint collision degree $D = \mu_r r^2/n$ (Section~\ref{sec:transfers}) \\
+$\Delta_{\mathrm{deg}}$ & Maximum degree deviation from regular in transport (Section~\ref{sec:paths}) \\
+$\Def(F), \dMob(F)$ & Packing deficit $|F| - \nu(F)$ and its M\"obius inversion coefficients (Section~\ref{sec:packing}) \\
+$\calG_{\mathrm{aux}}$ & Auxiliary distance-two forbidden graph on top sources (Section~\ref{sec:completion}) \\
+$\rho, \eta_{\mathrm{res}}, \theta_{\mathrm{mark}}$ & Red-edge probability $L^{-12}$, reserve-pair probability $L^{-12}$, filler mark bias (Section~\ref{sec:completion}) \\
+$B, H_{\mathrm{src}}, K_{\mathrm{rbw}}$ & Tested filler $B$, source host $H_{\mathrm{src}}$, rainbow bipartite parameter $K_{\mathrm{rbw}}$ (Section~\ref{sec:completion}) \\
+$\kappa_{\mathrm{tail}}$ & Hypergeometric tail exponent in sublinear sandwiching (Section~\ref{sec:sublinear}) \\
+$\eta_{\mathrm{pad}}, R_{\mathrm{pad}}$ & Pad exponent and scale $R_{\mathrm{pad}} = \lceil n^{1 - \eta_{\mathrm{pad}}}\rceil$ in Appendix~\ref{app:jammed} \\
+\bottomrule
+\end{tabularx}
+\caption{Unified symbols across all sections of the paper.}
+\label{tab:notation}
+\end{table}
+
+\subsection{Main results}
+\label{sec:mainresults}
+
+Our first main theorem is an unconditional transfer principle from the binomial random graph $P = G(n, p)$ and edge-slice graph $M = G(n, nd/2)$ to the uniform regular graph $R = G_{n,d}$, valid without chromatic assumptions or phase restrictions.
+
+\begin{maintheorem}[Master certificate coupling and colouring transfers]
+\label{thm:master}
+Fix constants $c, c' > 0$. Uniformly over all integers $n$ and $d$ with $nd$ even and $c/L \le p = d/(n - 1) \le 1 - c'$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \emph{General certificate coupling.} Let $f$ be a monotone real-valued function on simple $n$-vertex graphs with $\|f\|_\infty \le n^{O(1)}$. Suppose every graph $X$ admits a set of missing pairs $W(X) \subseteq \binom{[n]}{2} \setminus E(X)$ with $|W(X)| \le w$ and maximum vertex degree $\max_v \deg_{W(X)}(v) \le \delta$ such that for every missing pair set $D' \subseteq \binom{[n]}{2} \setminus E(X)$,
+\begin{equation}\label{eq:cert-hyp}
+  \bigl|f(X + D') - f(X)\bigr| \le |D' \cap W(X)|.
+\end{equation}
+Then
+\begin{align}
+  W_1\bigl(f(R), f(P)\bigr) &= O\Bigl(\frac{L^3 w}{n} + \frac{w\delta/n + w^2/n^2}{p}\Bigr), \label{eq:master-w1}\\
+  \bigl|\sd f(R) - \sd f(P)\bigr| &= O\Bigl(\sqrt{\frac{L^3 w}{n}} + \frac{L^3 w}{n} + \frac{w\delta/n + w^2/n^2}{p}\Bigr). \label{eq:master-sd}
+\end{align}
+If moreover $f$ is integer-valued, then $\dtv(f(R), f(P)) \le W_1(f(R), f(P))$.
+
+\item \emph{Chromatic number.} For the chromatic number $\chi$,
+\begin{equation}\label{eq:chi-w1}
+  W_1\bigl(\chi(R), \chi(P)\bigr) + \bigl|\sd\chi(R) - \sd\chi(P)\bigr| = O(L^4/p).
+\end{equation}
+The same bound holds with $M = G(n, nd/2)$ in place of $P$, and against a reference probability $p_0 = p + O(1/n)$ or its rounded edge slice (including $d = 2\lfloor p_* n/2\rfloor$). Comparing against a more general comparable reference $p_*$ bounded away from~$1$ incurs an additional cost $O((L/p)n|p - p_*|)$. In particular, with $b_* = \lceil C_* L/p\rceil$,
+\begin{equation}\label{eq:edge-var}
+  \Var\bigl(\Exp[\chi(P) \mid e(P)]\bigr) = O(b_*^2),
+\end{equation}
+which is $O(L^2)$ at fixed density.
+
+\item \emph{Fractional chromatic number.} For the fractional chromatic number $\chif$,
+\begin{equation}\label{eq:chif-w1}
+  W_1\bigl(\chif(R), \chif(P)\bigr) + \bigl|\sd\chif(R) - \sd\chif(P)\bigr| = O\bigl(L^4/p + L^3/p^4\bigr),
+\end{equation}
+and the same against $M$ and $p_0 = p + O(1/n)$. At any fixed density $p_* \in (0, 1)$, the right-hand side is $O(L^4)$. Consequently, relative to the binomial fractional chromatic CLT of~\cite{Kurz2026ChiF}, for every fixed $\delta \in (0, 1/4)$ and every sequence with $\theta(n) \in [\delta, 1 - \delta]$, $\chif(R)$ obeys the same Gaussian central limit theorem and $\Theta(n^{\theta(n)/2}/L)$ width as $\chif(P)$.
+
+\item \emph{Independence number, clique number, and top matchings.} At any fixed limiting density bounded away from $0$ and $1$,
+\begin{equation}\label{eq:alpha-tv}
+  \dtv\bigl(\alpha(R), \alpha(P)\bigr) \le W_1\bigl(\alpha(R), \alpha(P)\bigr) = O(L^5/n),
+\end{equation}
+and identically for the clique number $\omega(R)$ by passing to complements (complementing the direct two-point concentration and Poisson transition analysis for $\alpha(G_{n,d})$ across all growing $d \le n - 2$ in~\cite{Kurz2026AlphaGnd}). For any integer $r = O(L/p)$, the maximum $r$-set packing number $\nu_r$ satisfies $W_1(\nu_r(R), \nu_r(P)) + |\sd\nu_r(R) - \sd\nu_r(P)| = O(L^4/p)$.
+\end{enumerate}
+\end{maintheorem}
+
+Theorem~\ref{thm:master}(b) is completely unconditional and implies in particular that $|\Exp\chi(R) - \Exp\chi(P)| = O(L^4/p)$. Combining~\eqref{eq:chi-w1} with Erd\H{o}s--R\'enyi limit theorems from~\cite{Kurz2026ChiV62,Kurz2026ChiV7} yields Corollaries~\ref{cor:interior}--\ref{cor:sublinear-clt}, each conditional on the explicitly cited Erd\H{o}s--R\'enyi input.
+
+\begin{maincorollary}[Fixed-density interior CLTs, all-order widths, and moving $p_n \to 1/2$]
+\label{cor:interior}
+Fix $0 < p_* < 1 - e^{-2}$ (so $A = 2/[-\ln(1 - p_*)] > 1$) and let $d = (n - 1)p_* + O(1)$ with $nd$ even. Define $a, b, x_n, z_n, c_a, c_b, S, \sigma_n$ as in Section~\ref{sec:transfers-interior} (evaluated at $p_*$). Relative to~\cite[Theorem~24.1]{Kurz2026ChiV62}:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item At every interior limit $x_n \to x \in (0, 1)$, including the packing transition $x_c$ (at $p_* = 1/2$, $x_c \approx 0.0290543918664$),
+\begin{equation}\label{eq:interior-clt}
+  \frac{\chi(R) - z_n}{\sigma_n} \;\Longrightarrow\; \calN(0, 1),
+\end{equation}
+with shortest mass-$u_0$ interval width asymptotic to $2\Phi^{-1}((1 + u_0)/2)\sigma_n$ for every $u_0 \in (0, 1)$. The same transfer holds at $A = 1$ and across $(x_-, A)$ when $A < 1$ via parts \textup{(b)} and \textup{(c)} of~\cite[Theorem~24.1]{Kurz2026ChiV62}.
+\item Along all orders $n$ (including endpoints), with $\beta_n := \max(x_n, 1 - x_n)/2$, for every fixed $\varepsilon > 0$,
+\begin{equation}\label{eq:all-order-width}
+  \Prob_R\bigl(|\chi(R) - z_n| > n^{\beta_n + \varepsilon}\bigr) \to 0, \qquad
+  \sup_{y \in \mathbb{R}} \Prob_R\bigl(y \le \chi(R) \le y + n^{\beta_n - \varepsilon}\bigr) \to 0.
+\end{equation}
+In particular, maximal mass on intervals of length $n^{1/4 - \varepsilon}$ tends to zero along every sequence.
+\item For arbitrary $p_n = d/(n - 1) \to 1/2$ (with no speed restriction),~\eqref{eq:all-order-width} holds at the actual-density phase and centre of~\cite{Kurz2026ChiV62}, and the Gaussian limit~\eqref{eq:interior-clt} holds for $x_c(1/\ln 2) < x < 1$ with the moving-density centre and free scale.
+\item Under the independent-menu projection and event-comparison inputs of Section~\ref{sec:transfers-joint}, on the same regular graph $R$,
+\begin{equation}\label{eq:same-graph-interior}
+  \frac{\chi(R) - z_n}{\sigma_n}
+  = -\frac{c_a(N_a - \mu_a) + c_b(N_b - \mu_b)}{S} + o_P(1).
+\end{equation}
+\end{enumerate}
+\end{maincorollary}
+
+\begin{maincorollary}[Sparse-top endpoint CLTs and widths]
+\label{cor:endpoints}
+Keep $A > 1$ and $d = (n - 1)p_* + O(1)$. Set $r = a$ when $x_n \to 1$ and $r = b$ when $x_n \to 0$, and put $D := \mu_r r^2/n$ with $|\ln D| = o(L)$. Let $z$ be the one-menu endpoint centre of Section~\ref{sec:transfers-endpoints}. Relative to~\cite[\S31]{Kurz2026ChiV7}:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $D \to d_0 \in [0, e]$, let $w \in (0, 1]$ solve $w = e^{-d_0 w}$ and put $v(d_0) := w - \frac{1}{2} d_0 w^2$. Then $(\chi(R) - z)/[\ln(z/\mu_r)\sqrt{\mu_r v(d_0)}/B_0] \Rightarrow \calN(0, 1)$, and on the same regular graph $R$,
+\begin{equation}\label{eq:same-graph-endpoint}
+  \frac{B_0(\chi(R) - z)}{\ln(z/\mu_r)\sqrt{\mu_r v(d_0)}}
+  = -\frac{\nu_r(R) - \Exp_I \nu_r}{\sqrt{\mu_r v(d_0)}} + o_P(1).
+\end{equation}
+At $p_* = 1/2$, writing $(1 - x_n)L - 2\ln L \to c_2$, the Gaussian range $d_0 \le e$ is $c_2 \ge 2\ln A - 1 \approx 1.119320202$.
+\item If $D \to d_0 \in (e, \infty)$, the shortest fixed-mass interval width has exact order $\ln(z/\mu_r)\sqrt{\mu_r}/B_0$, and intervals of smaller order carry vanishing mass uniformly.
+\item If $D \to \infty$ with $\ln D = o(L)$ (under the independent matching-geometry input of~\cite[\S31.4]{Kurz2026ChiV7}), $(\chi(R) - z)/\sigma_{\mathrm{div}} \Rightarrow \calN(0, 1)$ with $\sigma_{\mathrm{div}} := J_*[1 + \ln(z/J_*)/g]/(B_0\sqrt{\mu_r})$, driven on the same graph by $-(N_r(R) - \mu_r)/\sqrt{\mu_r}$.
+\end{enumerate}
+\end{maincorollary}
+
+\begin{maincorollary}[Sublinear-density Gaussian laws and all-order widths]
+\label{cor:sublinear-clt}
+Let $p_0 = o(1)$ and $d = (n - 1)p_0 + O(1)$ with $nd$ even, and compute $H = 1/[-\ln(1 - p_0)]$, $A = 2H$, $h_n = 2H/L$, $x_n$, and $\sigma_{\mathrm{tot}}$ at $p_0$ as in Section~\ref{sec:transfers-sublinear}. Relative to the sublinear Erd\H{o}s--R\'enyi theorems of~\cite{Kurz2026ChiV62}:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $p_0 L \ge 4 + \eta$ for fixed $\eta > 0$, set $\varpi_n := \frac{1}{2}\max\{\min(x_n, 2 - 2h_n - x_n),\, 1 - 2h_n - x_n\} \ge (1 - 2h_n)/4$. Then the width bounds~\eqref{eq:all-order-width} hold for every order $n$ with $\varpi_n$ in place of $\beta_n$.
+\item Under the same hypothesis, $(\chi(R) - z_n)/\sigma_{\mathrm{tot}} \Rightarrow \calN(0, 1)$ at every interior limit, and along all orders whenever $2H - \ln L - \frac{1}{2}\ln H \to +\infty$ (covering $p_0 \sim c_1/L$ for $c_1 > 4$ and $p_0 \sim L^{-\gamma}$ for $0 < \gamma < 1$).
+\item More generally, for $p_0 L \ge 1$ and $p_0 \ln L \to 0$, the binomial Gaussian limit transfers whenever $\sigma_{\mathrm{tot}} \gg L^4/p_0$, including $p_0 L \ge 4 + C\ln L/L$ for any fixed $C > 140$, and $p_0 = c_1/L$ with $2 < c_1 \le 4$ on $0 < x < 2 - 4/c_1$.
+\end{enumerate}
+\end{maincorollary}
+
+\begin{maincorollary}[List and correspondence colouring of $G_{n,d}$ at fixed density]
+\label{cor:list-dp}
+Fix $p_* \in (0, 1)$ and let $d/(n - 1) \to p_*$ with $nd$ even.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Relative to the correspondence-colouring bound of~\cite{ChenLiuYan2026,Kurz2026ListGap},
+\begin{equation}\label{eq:dp-reg}
+  \chiDP(R) \le (200 + o(1))\chi(R) \qquad \text{whp}.
+\end{equation}
+\item Relative to the list-chromatic gap bound of~\cite{Kurz2026ListGap} (whose constants are uniform on compact subintervals of $(0, 1)$), there exists $C_{p_*} > 0$ such that
+\begin{equation}\label{eq:list-reg}
+  0 \le \ch(R) - \chi(R) \le C_{p_*}\,\frac{n\ln\ln n}{(\ln n)^3} \qquad \text{whp}.
+\end{equation}
+\end{enumerate}
+\end{maincorollary}
+
+Table~\ref{tab:phalf} summarizes the fluctuation regimes of $\chi(R)$ at half density $d = 2\lfloor n/4\rfloor$ across a full cycle of $a$.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Phase or endpoint at $d = 2\lfloor n/4\rfloor$ & Leading regular statistic (negative sign) & Chromatic exponent \\
+\midrule
+$0 < x < 1/2$, including $x_c \approx 0.029054$ & $N_b$ & $(1 - x)/2$ \\
+$x = 1/2$ & Weighted combination $c_a N_a + c_b N_b$ in~\eqref{eq:same-graph-interior} & $1/4$ \\
+$1/2 < x < 1$ & $N_a$ & $x/2$ \\
+$D \to 0$ or $D \to \infty$ ($\ln D = o(L)$) at wrap & $N_r$ & $1/2$ \\
+$D \to d_0 \in (0, e]$ ($c_2 \ge 2\ln A - 1$) & Maximum disjoint $r$-set packing $\nu_r$ & $1/2$ \\
+$D \to d_0 \in (e, \infty)$ & One-menu log score (limiting law open) & $1/2$ \\
+\bottomrule
+\end{tabular}
+\caption{Fluctuation structure of $\chi(G_{n,d})$ at half density $d = 2\lfloor n/4\rfloor$ (Corollaries~\ref{cor:interior}--\ref{cor:endpoints}).}
+\label{tab:phalf}
+\end{table}
+
+Our second main theorem works entirely inside the regular probability space, establishing exact integer colouring identities and Gaussian limit laws in the saturated and jammed phases without importing any Erd\H{o}s--R\'enyi chromatic limit theorem. Its only external inputs are the dense degree-sequence enumeration formula of Liebenau and Wormald~\cite[Corollary~1.5]{LiebenauWormald2017} and, solely for part~(d), Heckel's colouring rate~\cite[Corollary~2(a)]{Heckel2018}.
+
+\begin{maintheorem}[Self-contained regular-space CLTs, packing variance, and fixed-ratio non-concentration]
+\label{thm:direct-clt}
+Let $p = d/(n - 1) \to p_* \in (0, 1)$ with $nd$ even, $A_n = 2/(-\ln q) \to A$, $\alpha_0 = A_n(L - \ln(A_n L) + 1) + 1$, $a = \lfloor\alpha_0\rfloor$, $b = a - 1$, $\ell = b - 1$, and suppose $\ln\mu_a / L \to x \in (0, 1)$ (using the actual $q = 1 - p$).
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \emph{Saturated phase.} If $A < x < 1$, then whp $\chi(R) = \lceil(n - \nu_a)/b\rceil$ and
+\begin{equation}\label{eq:sat-clt}
+  \frac{b\chi(R) - n + c_a}{\sqrt{\mu_a}}
+  = -\frac{N_a - \mu_a}{\sqrt{\mu_a}} + o_P(1) \;\Longrightarrow\; \calN(0, 1).
+\end{equation}
+\item \emph{Jammed phase.} If $A < 1$, let $m_* \in (0, A)$ be the unique root of $1 - m_* + A\ln m_* = 0$ and put $x_- := A - m_* < 3/10$. For $0 < x < x_-$, let $w^*$ maximize $2|\mathcal{F}_a| + |\mathcal{F}_b|$ over pairwise vertex-disjoint families of independent $a$-sets $\mathcal{F}_a$ and $b$-sets $\mathcal{F}_b$. Then whp $\chi(R) = \lceil(n - w^*)/\ell\rceil$ and
+\begin{equation}\label{eq:jam-clt}
+  \frac{\ell\chi(R) - n + c_b}{s_n}
+  = -\frac{N_b - \mu_b}{\sqrt{\mu_b}} + o_P(1) \;\Longrightarrow\; \calN(0, 1),
+\end{equation}
+where $s_n = n^{(1 - x)/2 + o(1)}$ is specified in Section~\ref{sec:packing}. In both \textup{(a)} and \textup{(b)}, the shortest mass-$u$ interval width satisfies $w_n(u) \sim 2\Phi^{-1}((1 + u)/2)\sigma_n$ with $\sigma_n = \sqrt{\mu_a}/b$ or $s_n/\ell$, respectively.
+\item \emph{Unconditional packing variance and explicit centre.} For every fixed $p_* \in (0, 1)$ and every $0 < x < 1$ (without a completion hypothesis),
+\begin{equation}\label{eq:pack-var}
+\begin{gathered}
+  \Exp_R \nu_a = c_a + o(1) = \mu_a - \sum_{2 \le |F| \le k} \dMob(F)\pi_a^{|F|} + o(1), \\
+  \Var_R \nu_a \sim \mu_a, \qquad
+  \Var_R(N_a - \nu_a) = o(\mu_a),
+\end{gathered}
+\end{equation}
+for any fixed integer $k$ with $k(1 - x) > x$, where the finite sum ranges over connected $a$-label families $F$ with M\"obius deficit coefficients $\dMob(F)$.
+\item \emph{Exact fixed-ratio non-concentration.} For each fixed $0 < p_* \le 1 - e^{-2}$ and every $\varepsilon > 0$, infinitely many even orders $n$ satisfy $d = 2\lfloor p_* n/2\rfloor = \lfloor p_* n\rfloor$ and admit no interval of length $n^{1/2 - \varepsilon}$ carrying mass $3/4$ for $\chi(R)$.
+\end{enumerate}
+\end{maintheorem}
+
+Our third main theorem is completely self-contained and addresses all polynomial sublinear degrees.
+
+\begin{maintheorem}[Quantitative sublinear sandwich, full-range window, and sharp centre]
+\label{thm:sublinear}
+Fix $\xi \in (0, 1)$ and let $n^\xi \le d = o(n)$ with $nd$ even, $p = d/(n - 1)$, and $\lambda = -\ln(1 - p)$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item \emph{Quantitative sandwich.} There exists a constant $C = C(\xi) > 0$ such that $R = G_{n,d}$ can be coupled with binomial random graphs $G^- = G(n, p_-)$ and $G^+ = G(n, p_+)$ of densities $p_\pm = p(1 \pm C\sqrt{L/d})$ so that $G^- \subseteq R \subseteq G^+$ whp.
+\item \emph{Full-range concentration window.} Both $\chi(R)$ and $\chi(G(n, p))$ lie whp inside a single deterministic interval of length $O(\sqrt{dL})$.
+\item \emph{Sharp sublinear centre.} We have
+\begin{equation}\label{eq:sublinear-centre}
+  \chi(R) = \frac{n\lambda}{2\bigl(\ln(n\lambda) - \ln\ln(n\lambda) - \ln 2 + o(1)\bigr)} \qquad \text{whp}.
+\end{equation}
+\end{enumerate}
+Parts \textup{(a)} and \textup{(b)} also hold for linear degrees $d/(n - 1) \to p_* \in (0, 1)$, with implicit constants depending on $p_*$.
+\end{maintheorem}
+
+\begin{remark}[Scope, obstructions, and open problems]
+Three structural observations clarify the scope of Theorems~\ref{thm:master}--\ref{thm:sublinear}:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item \emph{Why one-size completion fails for $A > 1$.} In the interior of $A > 1$, the expected number of disjoint $b$-families of size $j = (1 - o(1))n/b$ in $G(n, p)$ has logarithm $(x/A - 1 + o(1))n < 0$, and at an endpoint $r = s_0 + A + o(1)$, $h = r - 1$, a near-partition into $h$-sets has log first moment $(1/A - 1 + o(1))n < 0$. By Proposition~\ref{prop:mckay}, regularity shifts these log first moments by only $O(L^2)$, so a one-size completion cannot work for $A > 1$. Theorem~\ref{thm:master} bypasses completion entirely by comparing $\chi$ directly through masked interpolation.
+\item \emph{Relationship to sparse two-point concentration.} For $d = o(n^{1/5})$, Ben-Shimon and Krivelevich~\cite[Theorem~1.2]{BenShimonKrivelevich2007} already proved two-point concentration of $\chi(R)$. Thus Theorem~\ref{thm:sublinear}(b) gives a full-range $O(\sqrt{dL})$ guarantee across all $n^\xi \le d = o(n)$, while leaving sharp concentration widths in the intermediate range open.
+\item \emph{Open questions.} The methods here do not determine the exact smaller-order displacement $\Exp\chi(R) - \Exp\chi(P)$, do not prove a limiting distribution for finite endpoint collision degree $d_0 > e$, do not resolve the optimal logarithmic lower cutoff in Corollary~\ref{cor:sublinear-clt}, do not transfer bounded-width laws, and do not infer an asymptotic equivalent for $\Var\chi(R)$ from weak convergence alone.
+\end{enumerate}
+\end{remark}
+
+% =====================================================================
+\section{Masked Interpolation Inequality}
+\label{sec:interp}
+% =====================================================================
+
+For a real-valued function $f$ on simple $n$-vertex graphs, write $\partial_e f(X) := f(X + e) - f(X)$ at a missing pair $e \notin E(X)$, and $\partial_{eh} f(X) := f(X + e + h) - f(X + e) - f(X + h) + f(X)$ for the four-term mixed difference at two distinct missing pairs $e, h \notin E(X)$. Define
+\begin{equation}\label{eq:A1A2}
+  A_1(f) := \sum_{e \notin X} |\partial_e f(X)|, \qquad
+  A_2(f) := \sum_{\substack{e \ne h \\ e, h \notin X}} w_{eh} |\partial_{eh} f(X)|, \qquad
+  w_{eh} := \begin{cases} 1/n, & e \cap h \ne \varnothing, \\ 1/n^2, & e \cap h = \varnothing, \end{cases}
+\end{equation}
+where the second sum is ordered over pairs $(e, h)$. Take independent mask indicators $B_e \sim \Ber(t)$ and independent fresh edge bits $Y_e \sim \Ber(p)$ for $e \in \binom{[n]}{2}$, all independent of $R = G_{n,d}$. Set $B := \{e : B_e = 1\}$ and define the masked graph $X = X_t$ by $X_e := Y_e$ if $e \in B$ and $X_e := R_e$ if $e \notin B$. All estimates in this section hold uniformly for $c/L \le p \le 1 - c'$ and deterministic $t \in [0, 1]$.
+
+\begin{theorem}[Masked interpolation inequality]
+\label{thm:interp}
+Fix $c, c' > 0$ and $K \ge 10$. For every deterministic $t \ge t_0 := L^3/(np)$ and any graph function $f$ satisfying a fixed polynomial bound $\|f\|_\infty \le n^{C_0}$,
+\begin{equation}\label{eq:interp}
+  \left|\frac{d}{dt}\,\Exp f(X_t)\right|
+  \le C\,\Exp\bigl[A_1(f)/n + A_2(f)/p\bigr] + n^{-K},
+\end{equation}
+where $C$ depends only on $c, c', C_0, K$. For functions bounded by $\exp(C_0 L^2)$, the same inequality holds for all $t \ge t_1 := L^5/(np)$.
+\end{theorem}
+
+The remainder of Section~\ref{sec:interp} proves Theorem~\ref{thm:interp}.
+
+\subsection{Short paths and masked paths}
+\label{sec:short-masked}
+
+Set $P_0 := \mathbf{J}/n$, $d_1 := d$, and $d_0 := n - 1 - d$ (local to Section~\ref{sec:interp}).
+
+\begin{lemma}[Spectral bound and five-step paths]
+\label{lem:five-step}
+Except with probability $\exp(-\Omega(n^{6/5}))$, the adjacency matrices $G_1$ of $R$ and $G_0$ of $\overline{R}$ satisfy $\|G_1/d_1 - P_0\| = O(n^{-2/5}/p)$ and $\|G_0/d_0 - P_0\| = O(n^{-2/5})$. On this event, for any distinct ordered endpoints $u, v$ and any five-step alternating colour string $(i_1, \dots, i_5) \in \{0, 1\}^5$, the number of simple paths of length~$5$ from $u$ to $v$ matching that string is
+\begin{equation}\label{eq:five-step}
+  \bigl(1 + O(1/(np))\bigr)\,\frac{1}{n}\prod_{j = 1}^5 d_{i_j}.
+\end{equation}
+At fixed positive density, forbidding $b$ additional pairs alters this count by at most relative $O(b/(np))$.
+\end{lemma}
+
+\begin{proof}
+First we bound the probability of regularity under $P = G(n, p)$. In the uniform fixed-edge slice $M = G(n, nd/2)$, the regular degree vector maximizes the number of realizations: if two vertices $u, v$ satisfy $d_u \ge d_v + 2$, condition on all edges outside $\{u, v\}$, the pair $uv$, and the sum of incidences at every third vertex. If $m$ third vertices are adjacent to exactly one of $u, v$ and $k$ of those are adjacent to $u$, then $2k - m = d_u - d_v \ge 2$, so replacing $k$ by $k - 1$ increases the choice count $\binom{m}{k - 1} \ge \binom{m}{k}$. Since there are at most $n^n$ degree vectors and the binomial edge count hits its integral mean $nd/2$ with probability at least $1/(\binom{n}{2} + 1)$, regularity has probability at least $\exp(-O(nL))$ under $P$.
+
+For any fixed unit vector $x \in \mathbb{R}^n$, the centred quadratic form $x^\top (G_1 - p(\mathbf{J} - I)) x$ is a sum of independent bounded variables whose squared coefficients sum to at most $2$, so Hoeffding's inequality gives tail $2e^{-cu^2}$. Taking a $1/4$-net of the unit sphere of size at most $9^n$, setting $u = n^{3/5}$, and conditioning on regularity gives $\|G_1 - p(\mathbf{J} - I)\| = O(n^{3/5})$ outside probability $\exp(-\Omega(n^{6/5}))$. Dividing by $d_i$ and absorbing the $O(1/n)$ difference between $p(\mathbf{J} - I)/d$ and $P_0$ proves the norm bounds.
+
+Set $E_i := G_i/d_i - P_0$. Because $G_i/d_i$ is symmetric and doubly stochastic, $P_0 E_i = E_i P_0 = 0$, so the normalized five-step walk matrix is
+\[
+  \prod_{j = 1}^5 (P_0 + E_{i_j}) = P_0 + \prod_{j = 1}^5 E_{i_j}.
+\]
+To bound the $(u, v)$ entry of the five-fold error product sharply as $p \to 0$, note that each outer factor acts on a standard basis vector $e_w$ with
+\[
+  \|E_i e_w\|_2 \le \|(G_i/d_i) e_w\|_2 + \|P_0 e_w\|_2 = d_i^{-1/2} + n^{-1/2} \le 2(\min_i d_i)^{-1/2} = O\bigl((np)^{-1/2}\bigr).
+\]
+By Cauchy--Schwarz and the operator-norm bound $\|E_i\| = O(n^{-2/5}/p)$ on the three middle factors,
+\[
+  \Bigl|\Bigl(\prod_{j = 1}^5 E_{i_j}\Bigr)_{uv}\Bigr|
+  \le \|E_{i_1} e_u\|_2 \cdot \|E_{i_2}\| \cdot \|E_{i_3}\| \cdot \|E_{i_4}\| \cdot \|E_{i_5} e_v\|_2
+  = O\Bigl(\frac{1}{np}\cdot \frac{n^{-6/5}}{p^3}\Bigr)
+  = \frac{1}{n}\cdot O(n^{-6/5} p^{-4}).
+\]
+Since $p \ge c/L$, we have $n^{-6/5} p^{-4} = o(1/(np))$. A non-simple alternating walk contains a closed loop of length at least~$3$ (as consecutive steps alternate colours). Its diagonal entry in the normalized walk matrix is $O(1/n)$ by the same norm estimate, while the remaining walk segments have positive combined length (since $u \ne v$) and entries $O(1/(np))$ by stochasticity of $G_i/d_i$. Summing over the constantly many collision patterns proves~\eqref{eq:five-step}. Counting free vertices for each of $b$ forbidden pairs gives relative cost $O(b/(np))$ at fixed positive density.
+\end{proof}
+
+Next we count long alternating paths inside the mask $B$. For $i \in \{0, 1\}$, let $C_i$ be the masked adjacency matrix of colour~$i$ in $R$ divided by $k_i := t d_i$, and put $k_{\min} := \min(k_0, k_1)$.
+
+\begin{lemma}[Masked spectral bound and long alternating paths]
+\label{lem:masked-paths}
+Fix $K' > 0$, then choose $C$ sufficiently large, and then $n$ sufficiently large. For $t \ge t_0 = L^3/(np)$, outside probability $n^{-K'}$ (and outside $\exp(-K' L^2)$ when $t \ge t_1 = L^5/(np)$),
+\begin{equation}\label{eq:masked-norm}
+  \max_v \bigl|(C_i \mathbf{1})_v - 1\bigr| \le \frac{C}{L}, \qquad
+  \|C_i - P_0\| \le \frac{C}{\sqrt{L}} \qquad (i \in \{0, 1\}).
+\end{equation}
+Set $a_0 := \lceil 30 L / \ln L\rceil$ and $m_0 := 4a_0 + 1$. On~\eqref{eq:masked-norm}, for distinct ordered endpoints $u, v$ and any alternating colour string of length $m_0$, the number of simple masked paths matching that string is
+\begin{equation}\label{eq:long-paths}
+  \bigl(1 + O(1/\ln L)\bigr)\,\frac{1}{n}\prod_{j = 1}^{m_0} k_{i_j}.
+\end{equation}
+Moreover,~\eqref{eq:long-paths} persists after forbidding any bounded pair set $S$, after any bounded number of path toggles, and after changing mask bits on pairs in $S$ (whose entries are already zeroed).
+\end{lemma}
+
+\begin{proof}
+Because $k_{\min} \gtrsim L^3$ (at $t_0$) or $L^5$ (at $t_1$), Bernstein's inequality and a union bound give the row-sum bound in~\eqref{eq:masked-norm} with $C$ chosen after $K'$. Conditional on $R$, let $M_i$ be the centred unnormalized masked adjacency matrix of colour~$i$. In $\Exp[\operatorname{tr}(M_i^{2h}) \mid R]$, only closed walks traversing every used pair at least twice contribute. Such a walk visits $v \le h + 1$ vertices, admits at most $(2h)^{2h}$ isomorphism patterns, has at most $n d_i^{v - 1}$ embeddings by first visits, and has absolute expectation at most $t^{v - 1}$ since each centred Bernoulli indicator has variance $t(1 - t) \le t$. Thus $\Exp[\operatorname{tr}(M_i^{2h}) \mid R] \le n(h + 1)(2h)^{2h} k_i^h$. By Markov's inequality, $\Prob(\|M_i\| > 10h\sqrt{k_i} \mid R) \le n(h + 1) 5^{-2h}$. Choosing $h = \lceil C' L\rceil$ (for $t_0$) or $h = \lceil C' L^2\rceil$ (for $t_1$), dividing by $k_i$, and combining with Lemma~\ref{lem:five-step} gives~\eqref{eq:masked-norm}.
+
+For any alternating product of $C_0, C_1$ of length $m \in [a_0, m_0]$, propagate a unit point mass from either endpoint. Its total mass remains $(1 \pm C/L)^m = 1 + O(m_0/L) = 1 + O(1/\ln L)$ by the row bound (this precision suffices because~\eqref{eq:long-paths} is used only up to constants, whereas the $1/n$-precision step in Section~\ref{sec:diff-telescope} uses the short-path count~\eqref{eq:five-step}). At each step, the component orthogonal to $\mathbf{1}$ contracts by $C/\sqrt{L}$, with additive leakage $O(1/(L\sqrt{n}))$ from the constant component by symmetry and the row bound. After $\lfloor a_0/2\rfloor$ steps, $(C/\sqrt{L})^{\lfloor a_0/2\rfloor} = n^{-7.5 + o(1)} \ll n^{-1/2}$, so the orthogonal component has Euclidean norm $O(1/(L\sqrt{n})) = o(1/\sqrt{n})$. Taking the inner product of the two halves gives entry $(1 + O(1/\ln L))/n$.
+
+A non-simple walk of length $m_0 = 4a_0 + 1$ splits at a repeated vertex into prefix, loop, and suffix, at least one having length at least $a_0$. If the prefix or suffix has length at least $a_0$, its entries are $O(1/n)$ while the loop diagonal is $O(1/k_{\min})$ using one step and bounded row sums. If only the loop has length at least $a_0$, its diagonal is $O(1/n)$ while the remaining prefix and suffix have positive combined length (as $u \ne v$), contributing $O(1/k_{\min})$. Summing over at most $m_0^2$ collision indices gives relative error $O(m_0^2/k_{\min}) = O(1/(L\ln^2 L))$, proving~\eqref{eq:long-paths}.
+
+Zeroing a bounded set $S$ of pairs or toggling a bounded number of simple paths alters at most two entries per row per toggle, perturbing row sums and operator norms by $O(1/k_{\min}) \ll 1/L$ (and changing mask bits inside $S$ leaves zeroed entries unchanged). Hence~\eqref{eq:masked-norm} persists with slightly enlarged constants across all reachable states, even when later paths reuse toggled pairs, and~\eqref{eq:long-paths} holds for both forward and reverse counts.
+\end{proof}
+
+\subsection{Changing a few coordinates and unmasking}
+\label{sec:coord-switch}
+
+Fix a set $S$ of at most six pairs. Given a target pattern on $S$ for the hidden regular graph $R$, toggle each pair $e \in S$ whose current $R$-status differs from the target together with a uniformly chosen admissible simple masked path of length $m_0$ between its endpoints avoiding $S$, alternating from and ending in the opposite colour. Each toggle preserves every degree and alters visible $X$-bits only inside $S$ (since every internal path pair lies in $B$).
+
+\begin{lemma}[Sequential switching measure bound and unmasking]
+\label{lem:coord-switch}
+Fix $S$ with $|S| \le 6$ and $t \ge t_0$ (or $t \ge t_1$ for $\exp(C_0 L^2)$-bounded tests).
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item On the good event~\eqref{eq:masked-norm}, starting from any fixed hidden $R$-pattern on $S$ with $u$ ones and pushing forward sequentially to a target pattern on $S$ with $v$ ones (with mask $B$ and fresh bits $Y$ held fixed), the pushforward measure on the resulting state is bounded above by
+\begin{equation}\label{eq:pushforward}
+  C\Bigl(\frac{p}{q}\Bigr)^{u - v} \times \text{\textup{(ordinary target mass)}}.
+\end{equation}
+\item For any fixed pair $e$, the law of $X$ conditioned on $e$ forced visibly absent is dominated by $C$ times the unconditional law of $X$, up to the exceptional mass of~\eqref{eq:masked-norm}.
+\item For $|S| \in \{1, 2\}$ and any nonnegative graph function $H$,
+\begin{equation}\label{eq:unmask}
+  \Exp\bigl[\bfone_{S \subseteq B} H(X)\bigr] \le C t^{|S|} \Exp H(X) + \mathrm{err},
+\end{equation}
+and if one additionally requires $R_e = 1, X_e = 0$ for every $e \in S$, the bound sharpens to
+\begin{equation}\label{eq:unmask-sharp}
+  \Exp\bigl[\bfone_{S \subseteq B,\, R_S \equiv 1,\, X_S \equiv 0} H(X)\bigr]
+  \le C (tp)^{|S|} \Exp H(X) + \mathrm{err},
+\end{equation}
+where $\mathrm{err}$ is the exceptional probability of~\eqref{eq:masked-norm} times $\|H\|_\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Induct one switch at a time. Let $\mathcal{G}_i$ denote the set of regular graphs reachable from good starts in $i$ switches with the prescribed hidden $S$-pattern at stage~$i$, let $\nu_i$ be the uniform hidden mass on $\mathcal{G}_i$, and let $T_i$ be the Markov kernel of the $i$-th uniform path toggle. A single step has a unique inverse incidence (reversing colours on the same simple path), so for every $g' \in \mathcal{G}_i$,
+\[
+  (T_i \nu_{i - 1})(g') \le \sum_{\text{reverse paths at } g'} \frac{1}{\mathrm{fwd}(g)}
+  \le \bigl(1 + o(1)\bigr)\Bigl(\frac{p}{q}\Bigr)^{\pm 1}\nu_i(g'),
+\]
+where by Lemma~\ref{lem:masked-paths} the forward count $\mathrm{fwd}(g)$ is bounded below on $\mathcal{G}_{i - 1}$ and the reverse count is bounded above on $\mathcal{G}_i$, with ratio $(1 + o(1))k_1/k_0 = (1 + o(1))p/q$ for $1 \to 0$ (and reciprocal for $0 \to 1$) because the odd path length $m_0$ has one extra edge of the opposite colour. A later path may reuse or undo pairs toggled by an earlier step; inverses are taken one step at a time and no injectivity of the composite map is used. Because the kernels $T_i$ are positive, composing at most six steps yields~\eqref{eq:pushforward}. Exceptional starting mass is charged separately before any switching.
+
+(b) For an unmasked pair $e \notin B$, apply~\eqref{eq:pushforward} to set $R_e = 0$ (cost $\le C(p/q) \le C/q$). For a masked pair $e \in B$, reset its fresh bit $Y_e$ to~$0$ at cost at most $1/q$.
+
+(c) To prove~\eqref{eq:unmask} and~\eqref{eq:unmask-sharp}, condition on $S \subseteq B$ and the values $R_S = u$ and $Y_S = y$. Apply~\eqref{eq:pushforward} to switch $R_S$ from $u$ to $y$, and then unmask $S$ (setting $B_S \equiv 0$ while keeping $Y_S$ unchanged). This leaves the visible graph $X$ identical everywhere! Since $H(X)$ no longer depends on $Y_S$ after unmasking, integrating over $Y_S$ on the target side brings in the original fresh-bit probability $\Prob(Y_e = y)$ once per pair. Combining this with the switching factor $(p/q)^{u - y}$ gives the exact identity
+\[
+  \Prob(Y_e = y)\Bigl(\frac{p}{q}\Bigr)^{u - y} = \begin{cases} p, & u = 1, \\ q, & u = 0 \end{cases} = \Prob(R_e = u),
+\]
+valid for either $y \in \{0, 1\}$ with no casework! Multiplying by the mask odds $t/(1 - t) \le 2t$ (for $t \le 1/2$; for $t > 1/2$,~\eqref{eq:unmask} is trivial and~\eqref{eq:unmask-sharp} follows by keeping $R_e = 1$ with cost $p$ and $B_e = 1$ with cost $O(1)$) and summing over $u \in \{0, 1\}^S$ gives~\eqref{eq:unmask}; restricting to $u \equiv 1$ gives the extra factor $p^{|S|}$ in~\eqref{eq:unmask-sharp}.
+\end{proof}
+
+\subsection{Differentiation and the six-pair telescope}
+\label{sec:diff-telescope}
+
+\begin{proof}[Proof of Theorem~\ref{thm:interp}]
+For each pair $e$, let $D_e := f(X^{(e=1)}) - f(X^{(e=0)})$, where $X^{(e=b)}$ sets coordinate $e$ visibly to $b$ and keeps all other visible coordinates of $X$. Since the mask indicators $B_e \sim \Ber(t)$ are independent and $\Prob(X_e = 1 \mid R) = tp + (1 - t)R_e$, differentiating $\Exp f(X_t)$ with respect to $t$ yields
+\begin{equation}\label{eq:deriv-exact}
+  \frac{d}{dt}\,\Exp f(X_t)
+  = \sum_{e \in \binom{[n]}{2}} \Exp\bigl[(p - R_e) D_e\bigr]
+  = \sum_{e \in \binom{[n]}{2}} pq\Bigl(\Exp[D_e \mid R_e = 0] - \Exp[D_e \mid R_e = 1]\Bigr).
+\end{equation}
+Fix an orientation of $e = uv$. Whenever $R_e = 1$, consider admissible simple five-step alternating paths from $u$ to $v$ of colour pattern $01010$ in $R$, and toggle the resulting alternating $6$-cycle (leaving $B, Y$ fixed). Write $K_1 := d_0^3 d_1^2/n$ and $K_0 := d_1^3 d_0^2/n$, so $p K_1 = q K_0$. By Lemma~\ref{lem:five-step} and reversing the involution,
+\begin{align*}
+  \frac{q}{K_1}\,\Exp\Bigl[\bfone_{R_e = 1}\sum_{\text{paths } 01010} D_e^{\mathrm{sw}}\Bigr]
+  &= \frac{q}{K_1}\,\Exp\Bigl[\bfone_{R_e = 0}\cdot \#\{10101\text{ paths}\}\cdot D_e\Bigr] \\
+  &= pq\,\Exp[D_e \mid R_e = 0] + O\Bigl(\frac{pq}{np}\Bigr)\Exp[|D_e| \mid R_e = 0] + \mathrm{err},
+\end{align*}
+and likewise without switching on the $R_e = 1$ side. Hence each summand in~\eqref{eq:deriv-exact} equals
+\begin{equation}\label{eq:deriv-sw}
+  \frac{q}{K_1}\,\Exp\Bigl[\bfone_{R_e = 1}\sum_{\text{paths } 01010} \bigl(D_e^{\mathrm{sw}} - D_e\bigr)\Bigr]
+  + O\Bigl(\frac{pq}{np}\Bigr)\Bigl(\Exp[|D_e| \mid R_e = 0] + \Exp[|D_e| \mid R_e = 1]\Bigr) + \mathrm{err}.
+\end{equation}
+In the error term, $pq/(np) = q/n$, so the $R_e = 0$ term is $O(1/n)\Exp[\bfone_{R_e = 0}|D_e|]$ directly. For the $R_e = 1$ term, note that $D_e$ does not depend on coordinate~$e$; applying Lemma~\ref{lem:coord-switch}(a) to switch $R_e$ from $1$ to $0$ supplies an extra factor $p/q$, giving $O(p/n)\Exp[|D_e|]$ and hence $\Exp[\bfone_{R_e = 1}|D_e|] \le C p \Exp[|D_e|] + \mathrm{err}$. Forcing $e$ visibly absent via Lemma~\ref{lem:coord-switch}(b) converts $|D_e|$ into $\bfone_{e \notin X}|\partial_e f(X)|$, so the summed error over all $e$ is at most $C \Exp[A_1(f)/n] + \text{negligible tail}$.
+
+Now fix a five-step path tuple $(e, h_1, \dots, h_5)$ with hidden pattern $(1, 0, 1, 0, 1, 0)$ and any mask pattern on these six pairs. Move from the visible graph of $X$ to that of $X^{\mathrm{sw}}$ one unmasked path pair at a time, \emph{first deleting all unmasked path ones, then adding all unmasked path zeros}. Masked pairs do not change visibly. At the step toggling an unmasked pair $h$, the increment of $D_e$ equals $\pm \partial_{eh} f$ evaluated on the current intermediate graph with both $e$ and $h$ visibly absent.
+
+To dominate this intermediate graph by the ordinary law of $X$, apply Lemma~\ref{lem:coord-switch}(a) on the six-pair set $S = \{e, h_1, \dots, h_5\}$. Initially the hidden pattern on $S$ has $u = 3$ ones. Set $e$, $h$, and all masked hidden bits in $S$ to $0$, and set the remaining unmasked bits in $S$ to their current intermediate values. Because all unmasked deletions occur \emph{before} all unmasked additions, during the deletion phase at least one one ($e$) and the current deletion $h$ are set to $0$ (leaving $v \le 1$ or $2$), and during the addition phase all unmasked path ones have already been cleared while the current addition $h$ is still absent (leaving at most the other two path zeros, so $v \le 2$). Thus $v \le 2$ in every intermediate step, giving $u - v \in \{1, 2, 3\}$ and $(p/q)^{u - v} \le C p$ since $q \ge c'$. If $e$ is masked, reset $Y_e = 0$ at cost at most $1/q$. Summing over the constantly many mask and step patterns gives, for each pair $(e, h)$ in the tuple,
+\[
+  C p\,\Exp\bigl[\bfone_{e, h \notin X}|\partial_{eh} f(X)|\bigr] + \mathrm{err}.
+\]
+Here $q/K_1 = O(n^{-4} p^{-2})$. For a fixed ordered pair $(e, h)$, the number of five-step path tuples containing both $e$ and $h$ is $O(n^3)$ if $e \cap h \ne \varnothing$ and $O(n^2)$ if $e \cap h = \varnothing$. Multiplying by $q/K_1$ and $Cp$ yields weights $O(w_{eh}/p)$. Summing over $(e, h)$ and choosing $K'$ large enough to absorb polynomial path-count multipliers completes the proof of~\eqref{eq:interp}.
+\end{proof}
+
+% =====================================================================
+\section{Proof of Theorem~\ref{thm:master}: Certificates, \texorpdfstring{$\chi$, $\chif$, and $\alpha$}{chi, chi\_f, and alpha}}
+\label{sec:proof-master}
+% =====================================================================
+
+\subsection{General certificate coupling (Theorem~\ref{thm:master}(a))}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(a)]
+Without loss of generality suppose $f$ is nondecreasing under edge addition (otherwise replace $f$ by $-f$). Let $\phi : \mathbb{R} \to \mathbb{R}$ be any $1$-Lipschitz function normalized by $\phi(f(\varnothing)) = 0$, so $\|\phi(f)\|_\infty \le \|f\|_\infty \le n^{O(1)}$.
+
+For any graph $X$ and missing pair $e \notin E(X)$,~\eqref{eq:cert-hyp} gives $0 \le \partial_e f(X) \le \bfone_{e \in W(X)}$, hence $A_1(\phi(f)) \le |W(X)| \le w$. For distinct missing pairs $e, h \notin E(X)$, if $e, h \notin W(X)$ then~\eqref{eq:cert-hyp} with $D' = \{e\}, \{h\}, \{e, h\}$ implies $f(X + e) = f(X + h) = f(X + e + h) = f(X)$ and thus $\partial_{eh}\phi(f) = 0$. If $e \in W(X)$ and $h \notin W(X) \cup W(X + e)$, then $f(X + h) = f(X)$ and $f(X + e + h) = f(X + e)$, so again $\partial_{eh}\phi(f) = 0$. Symmetrically for $h \in W(X)$. Therefore every nonzero mixed difference lies in the union of $\{(e, h) : e \in W(X),\, h \in W(X) \cup W(X + e)\}$ and its reversal.
+
+Since $|W(X)| \le w$ and $\max_v \deg_{W(X)}(v) \le \delta$ for every graph $X$, each $e = uv \in W(X)$ is incident to at most $4\delta$ pairs $h \in W(X) \cup W(X + e)$ and disjoint from at most $2w$ such pairs. Moreover $|\partial_{eh}\phi(f)| \le 2$. Accounting for both orientations,
+\[
+  A_2\bigl(\phi(f)\bigr) \le 2\Bigl(2\cdot \frac{4w\delta}{n} + 2\cdot \frac{2w^2}{n^2}\Bigr) = O\Bigl(\frac{w\delta}{n} + \frac{w^2}{n^2}\Bigr).
+\]
+Integrating Theorem~\ref{thm:interp} over $t \in [t_0, 1]$ gives
+\begin{equation}\label{eq:lip-tail}
+  \bigl|\Exp\phi(f(X_{t_0})) - \Exp\phi(f(P))\bigr|
+  = O\Bigl(\frac{w}{n} + \frac{w\delta/n + w^2/n^2}{p}\Bigr).
+\end{equation}
+
+For the initial interval $[0, t_0]$, let $D_+ := \{e \in B : R_e = 0, Y_e = 1\}$ and $D_- := \{e \in B : R_e = 1, Y_e = 0\}$, so $R \cup X_{t_0} = R + D_+ = X_{t_0} + D_-$. By monotonicity and~\eqref{eq:cert-hyp},
+\[
+  0 \le f(R \cup X_{t_0}) - f(R) \le |D_+ \cap W(R)|, \qquad
+  0 \le f(R \cup X_{t_0}) - f(X_{t_0}) \le |D_- \cap W(X_{t_0})|.
+\]
+Conditional on $R$, each pair $e \in W(R)$ enters $D_+$ independently with probability $t_0 p$, so $\Exp|D_+ \cap W(R)| \le t_0 p w = L^3 w/n$ and $\Exp[|D_+ \cap W(R)|^2] \le t_0 p w + (t_0 p w)^2$. In reverse, applying Lemma~\ref{lem:coord-switch}(c) (\eqref{eq:unmask-sharp}) with $H(X) = \bfone_{e \in W(X)}$ for single pairs and $H(X) = \bfone_{e, h \in W(X)}$ for ordered pairs of distinct pairs yields
+\[
+  \Exp|D_- \cap W(X_{t_0})| \le C t_0 p w + \mathrm{err}, \qquad
+  \Exp\bigl[|D_- \cap W(X_{t_0})|^2\bigr] \le C\bigl(t_0 p w + (t_0 p w)^2\bigr) + \mathrm{err}.
+\]
+Thus $\Exp|f(R) - f(X_{t_0})| = O(L^3 w/n)$ and $\|f(R) - f(X_{t_0})\|_2 = O(\sqrt{L^3 w/n} + L^3 w/n)$. Combining the $L^1$ initial bound with~\eqref{eq:lip-tail} gives~\eqref{eq:master-w1} by Kantorovich--Rubinstein duality: for any two real random variables of finite support, $\sup_{\phi\text{ 1-Lip}}|\Exp\phi(U) - \Exp\phi(V)|$ equals the $L^1$ integral of $|F_U - F_V|$ (by summation by parts choosing successive signs), which is attained by the common-uniform quantile coupling. If $U, V$ are integer-valued, then $\bfone_{U \ne V} \le |U - V|$ under every coupling, so $\dtv(U, V) \le W_1(U, V)$.
+
+For the standard-deviation bound~\eqref{eq:master-sd}, test $\phi_z(u) := (u - z)^2$ for $z$ in the deterministic range of $f$, and set $V(t) := \Exp[(f(X_t) - z)^2]$. Since $f$ changes by at most~$1$ per edge, $|\partial_e \phi_z(f)| \le C(1 + |f(X) - z|)\bfone_{e \in W(X)}$ and $|\partial_{eh}\phi_z(f)| \le C(1 + |f(X) - z|)$ on the certificate support. Theorem~\ref{thm:interp} and Cauchy--Schwarz give
+\[
+  |V'(t)| \le C\Bigl(\frac{w}{n} + \frac{w\delta/n + w^2/n^2}{p}\Bigr)\bigl(1 + \sqrt{V(t)}\bigr) + n^{-K},
+\]
+so $\bigl|\frac{d}{dt}\sqrt{1 + V(t)}\bigr| \le C(w/n + (w\delta/n + w^2/n^2)/p) + n^{-K}$. Integrating over $[t_0, 1]$, adding the $L^2$ initial coupling cost $\|f(R) - f(X_{t_0})\|_2$, and minimizing $\sqrt{V}$ over $z$ (attained at the mean) proves~\eqref{eq:master-sd}.
+\end{proof}
+
+\subsection{Chromatic number, cap removal, and the edge slice (Theorem~\ref{thm:master}(b))}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(b)]
+Let $b_* := \lceil C_* L/p\rceil$ with $C_*$ sufficiently large, and let $T(X)$ be the minimum number of independent colour classes of size at most $b_*$ partitioning $[n]$. Choosing one optimal colouring of $X$ deterministically and letting $W(X)$ be its set of internal pairs, $W(X)$ has $|W(X)| \le n b_*/2$ and maximum degree at most $b_* - 1 < b_*$. Adding a pair set $D'$ creates $|D' \cap W(X)|$ monochromatic edges; splitting one endpoint off each such edge into a singleton colour class yields a valid $b_*$-capped colouring, so~\eqref{eq:cert-hyp} holds with $w = n b_*/2$ and $\delta = b_*$.
+
+By Theorem~\ref{thm:master}(a), since $L^3 w/n = O(L^3 b_*) \gg 1$ and $p \ge c/L$,
+\[
+  W_1\bigl(T(R), T(P)\bigr) + \bigl|\sd T(R) - \sd T(P)\bigr|
+  = O\bigl(L^3 b_* + b_*^2/p\bigr) = O(L^4/p).
+\]
+To remove the cap $b_*$, fix any vertex subset $U$ of size $b_*$ and sequentially force its $\binom{b_*}{2}$ pairs absent in $R$. At each step, excluding the at most $\binom{b_*}{2}$ already-constrained pairs removes at most $O(b_*^2 n^3)$ five-step paths from the $\gtrsim n^4 p^3$ paths of Lemma~\ref{lem:five-step}, a relative cost $O(b_*^2/(np^3)) = O(L^5/n)$. The conditioning event has probability at least $(q/2)^{\binom{b_*}{2}} \ge \exp(-O(L^4))$, far exceeding the exceptional probability $\exp(-\Omega(n^{6/5}))$ of Lemma~\ref{lem:five-step}. By double counting along alternating $6$-cycles, each conditional absence probability is $q(1 + O(L^5/n))$, so
+\[
+  \Prob_R(\alpha(R) \ge b_*) \le \binom{n}{b_*} q^{\binom{b_*}{2}}(1 + o(1)) = n^{-\omega(1)}
+\]
+for large $C_*$. The same superpolynomial tail holds in $P$ and $M$ directly. Since $0 \le T - \chi \le n$, removing the cap alters $W_1$ and $\sd$ by $n^{-\omega(1)}$.
+
+For the slice $M = G(n, nd/2)$ and a reference density $p_0$, couple $P' = G(n, p_0)$ and $M$ via a uniform ordering of $\binom{[n]}{2}$ with independent binomial cut $e(P')$ and fixed cut $nd/2$. Conditional on both cuts and the smaller graph, the $j := |e(P') - nd/2|$ extra pairs are sampled uniformly without replacement from a population of size $\Omega(n^2)$ (outside an exponentially rare event). Using the $b_*$-capped optimal colouring certificate of the smaller graph, the number of monochromatic extra pairs has second moment $O(j b_*/n + (j b_*/n)^2)$ by the first two factorial moments. Because $\Exp j^2 = O(n^2)$ when $p_0 = p + O(1/n)$ (and $O(n^2 + n^4(p - p_*)^2)$ for general comparable $p_*$), the $L^2$ coupling cost is $O(b_*)$ (respectively $O(b_*(1 + n|p - p_*|))$), completing~\eqref{eq:chi-w1}.
+
+Finally, on this coupling of $P = G(n, p)$ and $M = G(n, nd/2)$, $M$ is independent of the binomial cut $e(P)$, so $\Exp[T(M) \mid e(P)] = \Exp[T(M)]$ is constant. By conditional Jensen's inequality,
+\[
+  \Var\bigl(\Exp[T(P) \mid e(P)]\bigr)
+  \le \Exp\bigl[\bigl(\Exp[T(P) - T(M) \mid e(P)]\bigr)^2\bigr]
+  \le \Exp\bigl[(T(P) - T(M))^2\bigr] = O(b_*^2),
+\]
+and removing the cap proves~\eqref{eq:edge-var}.
+\end{proof}
+
+\subsection{Basic-solution LP certificate for \texorpdfstring{$\chif$}{chi\_f} (Theorem~\ref{thm:master}(c))}
+\label{sec:chif-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(c)]
+Let $b_* := \lceil C_* L/p\rceil$ as above, and define the $b_*$-capped fractional chromatic number $\chif^{(b_*)}(X)$ as the optimum of the exact-cover linear program
+\[
+  \chif^{(b_*)}(X) := \min\Bigl\{\sum_{I} w_I : w_I \ge 0,\; \sum_{I \ni v} w_I = 1 \text{ for all } v \in [n]\Bigr\},
+\]
+ranging over independent sets $I$ of $X$ with $|I| \le b_*$. Because the family of capped independent sets is hereditary, every optimal covering solution ($\sum_{I \ni v} w_I \ge 1$) trims without increasing its objective to an optimal exact-cover solution. Since the linear program has $n$ equality constraints, it admits a \emph{basic optimal solution} $w^*$ whose support $\calS(X) := \{I : w_I^* > 0\}$ has cardinality $|\calS(X)| \le n$.
+
+For each missing pair $e \notin E(X)$, put $u_e(X) := \sum_{I \in \calS(X) : e \subseteq I} w_I^* \in [0, 1]$, and let $W(X) := \{e \notin E(X) : u_e(X) > 0\}$. Because every $I \in \calS(X)$ has $|I| \le b_*$,
+\begin{equation}\label{eq:lp-bounds}
+  |W(X)| \le n\binom{b_*}{2} \le \frac{n b_*^2}{2}, \qquad
+  \sum_{e \ni v} u_e(X) = \sum_{I \ni v} w_I^*(|I| - 1) < b_*, \qquad
+  \sum_{e \notin E(X)} u_e(X) \le \frac{n b_*}{2}.
+\end{equation}
+Adding any missing pair set $D'$ to $X$ raises $\chif^{(b_*)}$ by at most $\sum_{e \in D'} u_e(X)$: for each $I \in \calS(X)$ hit by $D'$, split off one endpoint of each pair in $D' \cap \binom{I}{2}$ into a singleton class of weight $w_I^*$, preserving exact vertex coverage and increasing total weight by at most $\sum_{e \in D' \cap \binom{I}{2}} w_I^*$. Summing over $I \in \calS(X)$ gives
+\[
+  0 \le \chif^{(b_*)}(X + D') - \chif^{(b_*)}(X) \le \sum_{e \in D'} u_e(X).
+\]
+
+Now let $\phi$ be any $1$-Lipschitz function with $\phi(\chif^{(b_*)}(\varnothing)) = 0$. First, $A_1(\phi(\chif^{(b_*)})) \le \sum_e u_e(X) \le n b_*/2$, so $A_1/n \le b_*/2$. Second, for distinct missing pairs $e, h$, if $e, h \notin W(X)$ then $u_e(X) = u_h(X) = 0$ and all four values of $\chif^{(b_*)}$ coincide, so $\partial_{eh}\phi(\chif^{(b_*)}) = 0$. If $e \in W(X)$, then by the triangle inequality,
+\[
+  \bigl|\partial_{eh}\phi(\chif^{(b_*)})\bigr|
+  \le \bigl|\chif^{(b_*)}(X + e + h) - \chif^{(b_*)}(X + e)\bigr|
+    + \bigl|\chif^{(b_*)}(X + h) - \chif^{(b_*)}(X)\bigr|
+  \le u_h(X + e) + u_h(X).
+\]
+Symmetrically if $h \in W(X)$. Summing $w_{eh}(u_h(X) + u_h(X + e))$ over $e \in W(X)$ and $h \ne e$ using~\eqref{eq:lp-bounds}:
+\begin{itemize}[nosep]
+\item Incident pairs ($e \cap h \ne \varnothing$, weight $1/n$): each $e = xy \in W(X)$ has $\sum_{h \ni x \text{ or } y}(u_h(X) + u_h(X + e)) \le 4 b_*$, contributing at most $\frac{1}{n} \cdot \frac{n b_*^2}{2} \cdot 4 b_* = 2 b_*^3$.
+\item Disjoint pairs ($e \cap h = \varnothing$, weight $1/n^2$): each $e \in W(X)$ has $\sum_h (u_h(X) + u_h(X + e)) \le n b_*$, contributing at most $\frac{1}{n^2} \cdot \frac{n b_*^2}{2} \cdot n b_* = b_*^3/2$.
+\end{itemize}
+Doubling for both orientations gives $A_2(\phi(\chif^{(b_*)})) \le 5 b_*^3$. Integrating Theorem~\ref{thm:interp} over $[t_0, 1]$ gives error $O(b_* + b_*^3/p)$.
+
+On the initial interval $[0, t_0]$, $|\chif^{(b_*)}(R) - \chif^{(b_*)}(X_{t_0})| \le \sum_{e \in D_+} u_e(R) + \sum_{e \in D_-} u_e(X_{t_0})$. The forward sum has $L^2$ norm $O(t_0 p n b_*) = O(L^3 b_*)$. For the backward sum, apply~\eqref{eq:unmask-sharp} to $H(X) = u_e(X) \in [0, 1]$ and $H(X) = u_e(X) u_h(X) \in [0, 1]$ to obtain the same $L^2$ bound $O(L^3 b_*)$. The square-test calculation and slice comparison proceed verbatim as in Theorem~\ref{thm:master}(a)--(b), and cap removal costs $n^{-\omega(1)}$ since $\chif^{(b_*)} = \chif$ on $\{\alpha \le b_*\}$. Summing $b_*^3/p + L^3 b_* = O(L^3/p^4 + L^4/p)$ proves~\eqref{eq:chif-w1}. At fixed $p_* \in (0, 1)$ this is $O(L^4)$, which is $o(n^{\theta/2}/L)$ for every $\theta \in [\delta, 1 - \delta]$, transferring the binomial fractional chromatic CLT and width of~\cite{Kurz2026ChiF} immediately via the quantile coupling.
+\end{proof}
+
+\subsection{Independence number, clique number, and matchings (Theorem~\ref{thm:master}(d))}
+
+\begin{proof}[Proof of Theorem~\ref{thm:master}(d)]
+For the independence number capped at $b_* = \lceil C_* L/p\rceil$, take $W(X)$ to be the internal pairs of a deterministic maximum independent set of size at most $b_*$. Then $|W(X)| \le \binom{b_*}{2} = O(L^2)$, $\delta \le b_* = O(L)$, and~\eqref{eq:cert-hyp} holds (deleting one endpoint per conflict inside the independent set). By Theorem~\ref{thm:master}(a) and cap removal (cost $n^{-\omega(1)}$), at fixed density bounded away from $0$ and $1$,
+\[
+  \dtv\bigl(\alpha(R), \alpha(P)\bigr) \le W_1\bigl(\alpha(R), \alpha(P)\bigr)
+  = O\Bigl(\frac{L^3 \cdot L^2}{n} + \frac{L^2 \cdot L}{n} + \frac{L^4}{n^2}\Bigr) = O\Bigl(\frac{L^5}{n}\Bigr).
+\]
+Applying the same bound to the complement $\overline{R} = G_{n, n - 1 - d}$ gives the clique-number bound. For the maximum $r$-set packing number $\nu_r$ with $r = O(L/p)$, taking $W(X)$ as the internal pairs of an optimal packing gives $w \le n r/2$ and $\delta \le r - 1$, so Theorem~\ref{thm:master}(a) yields $W_1(\nu_r(R), \nu_r(P)) + |\sd\nu_r(R) - \sd\nu_r(P)| = O(L^3 r + r^2/p) = O(L^4/p)$.
+\end{proof}
+
+% =====================================================================
+\section{Matching Scores, Top-Layer Counts, and McKay's First Moment}
+\label{sec:uncond-struct}
+% =====================================================================
+
+We record three unconditional structural comparisons between $R = G_{n,d}$, $P = G(n, p)$, and $M = G(n, nd/2)$ at fixed positive limiting density bounded away from $0$ and $1$.
+
+\subsection{The clipped matching score}
+\label{sec:matching-score}
+
+\begin{proposition}[Unconditional matching-score coupling]
+\label{prop:matching-score}
+Fix a limiting density bounded away from $0$ and $1$. Consider a deterministic downward-closed family of pairwise disjoint label matchings of label sizes at most $CL$, containing the empty matching, with positive weights such that each allowed label insertion multiplies weight by at most $n^C$. Let $F(X)$ be the logarithm of the sum of weights over available matchings (all labels independent in $X$). Then
+\begin{equation}\label{eq:score-w1}
+  W_1\bigl(F(R), F(P)\bigr) + \bigl|\sd F(R) - \sd F(P)\bigr| = O(L^6).
+\end{equation}
+The same holds against $M$, under $O(1/n)$ reference density rounding with weights fixed, and for any fixed linear combination of such scores with bounded coefficients.
+\end{proposition}
+
+\begin{proof}
+Subtract the empty matching's log weight so $F \ge 0$ and $\|F\|_\infty = O(nL^2)$. At a graph $X$, sample an available matching proportionally to its weight, and let $u_e$ (resp.\ $u_{eh}$) be the Gibbs probability that it uses pair $e$ (resp.\ both $e$ and $h$) internally. Erasing the unique label using $e$ maps to a valid matching avoiding $e$ with at most $\exp(O(L^2))$ weighted multiplicity, so the loss $a_e := -\ln(1 - u_e) = -\partial_e F(X)$ satisfies $a_e \le CL^2 u_e$ (using the linear bound for $u_e \le 1/2$). By the certificate counts for one draw and two independent draws,
+\[
+  \sum_e u_e = O(nL), \qquad
+  \max_v \sum_{e \ni v} u_e = O(L), \qquad
+  \sum_{e \ne h} w_{eh}(u_{eh} + u_e u_h) = O(L^2).
+\]
+If $u_e, u_h \le 1/4$, then
+\[
+  |\partial_{eh} F| = \left|\ln\frac{1 - u_e - u_h + u_{eh}}{(1 - u_e)(1 - u_h)}\right| \le C(u_{eh} + u_e u_h).
+\]
+If $u_e > 1/4$, bound $|\partial_{eh} F| \le a_h(X) + a_h(X + e)$, whose $w_{eh}$-weighted sum over $h$ is $O(L^3/n)$ for each of the $O(nL)$ pairs with $u_e > 1/4$ (and symmetrically for $u_h > 1/4$). Thus $A_1(F)/n = O(L^3)$ and $A_2(F) = O(L^4)$.
+
+For a smooth test $\phi$, $|\partial_{eh}\phi(F)| \le \|\phi'\|_\infty |\partial_{eh} F| + \|\phi''\|_\infty a_e a_h$, and the weighted sum of $a_e a_h$ is $O(L^6)$. Convolving any $1$-Lipschitz test with a smooth density on $[-1, 1]$ changes expectations by at most~$1$ and yields bounded first and second derivatives, so Theorem~\ref{thm:interp} over $[t_0, 1]$ gives error $O(L^6)$. For $\phi_z(u) = (u - z)^2$, the derivative is needed only within $O(L^2)$ of $F$, giving $|V'| \le C L^6(1 + \sqrt{V})$.
+
+On the initial interval $[0, t_0]$, when adding a pair set $D'$ to $X$, erase every label meeting $D'$ internally. If $J'$ labels are erased, each resulting image has preimages with $J' = j$ of total weight at most $\exp(CL^2 j)$ times its own weight. Choosing $C'$ sufficiently large gives $\Exp_{\mathrm{Gibbs}}[\exp(-C' L^2 J')] \le 2\exp(F(X + D') - F(X))$, and Jensen's inequality gives $0 \le F(X) - F(X + D') \le \ln 2 + C' L^2 \sum_{e \in D'} u_e$. Comparing $R$ and $X_{t_0}$ through $R \cup X_{t_0}$ via independence forward and~\eqref{eq:unmask-sharp} backward gives $L^2$ cost $O(L^6)$. The hypergeometric slice comparison uses the same erasure bound, completing~\eqref{eq:score-w1}.
+\end{proof}
+
+\subsection{Top-layer independent-set counts and the wrap-layer contrast}
+\label{sec:top-counts}
+
+\begin{proposition}[Unconditional top-count CLTs and joint comparison]
+\label{prop:top-counts}
+Let $p \to p_* \in (0, 1)$ and $s = A_n(L - \ln L) + O(1)$. Set $N := N_s$ and $\mu := \mu_s = \binom{n}{s} q^{\binom{s}{2}}$. If $\mu = n^{y + o(1)}$ with a fixed exponent $0 < y < 2$, then
+\begin{equation}\label{eq:top-clt}
+  \Exp_R N = \mu\bigl(1 + O(L^4/n)\bigr), \qquad
+  \Var_R N \sim \mu, \qquad
+  \frac{N - \mu}{\sqrt{\mu}} \;\Longrightarrow\; \calN(0, 1),
+\end{equation}
+and the same holds in $M$. For two consecutive sizes satisfying these hypotheses, the limiting normals are independent. Moreover, expectations of bounded smooth tests (with bounded first and second derivatives) of any fixed tuple combining standardized counts $(N_s - \mu_s)/\sqrt{\mu_s}$, $\chi$ divided by any polynomially growing scale, clipped scores (Proposition~\ref{prop:matching-score}) divided by polynomial scales, and $\nu_r$ divided by polynomial scales (with arbitrary deterministic centring) differ by $o(1)$ between $R$, $P$, and $M$.
+\end{proposition}
+
+\begin{proof}
+Under all $X_t$, any $O(L^2)$ specified pair statuses have joint probability within factor $1 + O(L^4/n)$ of product by the short-path induction of Section~\ref{sec:proof-master} on unmasked pairs (and on $M$ by falling factorials). For two distinct $s$-sets meeting in $i \ge 2$ vertices, the summand under product measure is $\mu \binom{s}{i}\binom{n - s}{s - i} q^{\binom{s}{2} - \binom{i}{2}}$, whose forward ratio is $(s - i)^2 q^{-i}/[(i + 1)(n - 2s + i + 1)]$, polynomially small for $i \le s/3$ and polynomially large for $i \ge 2s/3$, while the middle has log $-\Omega(L^2)$. Thus the total ordered joint probability for $i \ge 2$ is
+\begin{equation}\label{eq:overlap-top}
+  \le n^{o(1)}(\mu^2/n^2 + \mu/n),
+\end{equation}
+and for consecutive sizes $s, s - 1$ (including containment) is at most $n^{o(1)}(\mu_s\mu_{s - 1}/n^2 + \mu_s)$.
+
+Let $C_e$ (resp.\ $C_{eh}$) count available $s$-labels containing $e$ (resp.\ both $e$ and $h$). Then $\partial_e N = -C_e$, $\partial_{eh} N = C_{eh}$, and
+\begin{equation}\label{eq:C-bounds}
+  \sum_e \frac{C_e}{n} + \sum_{e \ne h} w_{eh} C_{eh} \le L^{O(1)}\frac{N}{n}, \qquad
+  \Exp\sum_{e \ne h} w_{eh} C_e C_h \le n^{o(1)}\Bigl(\frac{\mu^2}{n^2} + \frac{\mu}{n}\Bigr),
+\end{equation}
+where the second inequality uses $\Exp N^2 = O(\mu^2 + \mu)$ for disjoint pairs and counts vertex-sharing label pairs for incident pairs; also $\Exp\sum_e C_e^2/n \le n^{o(1)}(\mu/n + \mu^2/n^3)$ by~\eqref{eq:overlap-top}. Applying Theorem~\ref{thm:interp} from $t_1 = L^5/(np)$ to $f(X) = (N - \mu)^2$ (which satisfies $\|f\|_\infty \le \exp(O(L^2))$) gives, for $V(t) := \Exp[(N(X_t) - \mu)^2]$,
+\[
+  |V'(t)| \le n^{o(1)}\Bigl(\frac{\mu}{n}\sqrt{V} + \frac{\mu^2}{n^2} + \frac{\mu}{n}\Bigr) + n^{-10}.
+\]
+Because $y < 2$, $\sqrt{\mu}/n$ is polynomially small, so dividing by $\mu$ yields $|(V/\mu)'| = o(1)(1 + V/\mu)$. Since $V(1) \sim \mu$ in $P$ by~\eqref{eq:overlap-top}, integrating back gives $V(t_1) \sim \mu$. On $[0, t_1]$, the count lost in either direction is at most $\sum_{e \in B} C_e$, whose second moment is bounded via independence forward and~\eqref{eq:unmask} backward by $C t_1 \Exp\sum_e C_e^2 + C t_1^2 \Exp(\sum_e C_e)^2 + o(1) \le n^{o(1)}(\mu/n + \mu^2/n^2) = o(\mu)$. Together with $\Exp_R N = \mu(1 + O(L^4/n))$ this proves the variance equivalent in $R$; for $M$, coupling $P$ and $M$ between $p \pm L^2/n$ via a uniform edge order incurs failure $\exp(-\Omega(L^4))$ and sprinkling loss $o(\mu)$ in $L^2$.
+
+For joint smooth tests, apply Theorem~\ref{thm:interp} componentwise using the rectangle bound of Proposition~\ref{prop:matching-score}, controlling cross products of nonnegative losses via Cauchy--Schwarz against the positive kernel $n^{-2}(\sum_e a_e)^2 + n^{-1}\sum_v (\sum_{e \ni v} a_e)^2$. To establish the normal limit in $P$, split each graph pair into private copies for each label using it, one pivot pair at a time. At a pivot, replacing a shared Bernoulli bit by independent copies leaves single-label increments unchanged, while for a characteristic function the pairwise remainder over distinct affected labels sums to at most $O(L^2)$ times~\eqref{eq:overlap-top} (and its two-size version) divided by $\sqrt{\mu_i\mu_j}$, which is polynomially small. The fully split model consists of independent binomials, proving~\eqref{eq:top-clt} and independence of consecutive sizes.
+\end{proof}
+
+\begin{remark}[Why $y < 2$ is sharp: the wrap layer]
+\label{rem:wrap-y2}
+When $s = A_n(L - \ln L) + O(1)$ has $\mu = \mu_s = n^{2 + o(1)}$, put $K := \binom{s}{2}$ and $N_0 := \binom{n}{2}$. Direct expansion of $i = 0, 1, 2$ and $i \ge 3$ gives
+\[
+  \Var_P N_s = \mu + \frac{p}{q}\frac{\mu^2 K^2}{N_0} + o(\mu), \qquad
+  \Var_M N_s = \mu + o(\mu),
+\]
+where the second term in $P$ is the variance of the linear projection onto the total edge count $e(P)$. At a wrap endpoint with $s = h = r - 1$, $\mu_h \sim e^{2 - 2/A} n^2 D/r^3$, so $(\Var_P N_h)/\mu_h \sim 1 + \frac{p_*}{2q_*} e^{2 - 2/A} D r$ diverges linearly in $r$ (for example at $p = 1/2$, $D \approx 1$: $\Var_P(N_h)/\mu_h = 35.50, 70.98, 146.10$ for $r = 20, 40, 80$, while $\Var_M(N_h)/\mu_h = 3.59, 1.01, 1.00000004$). Proposition~\ref{prop:top-counts} therefore restricts to $y < 2$; Proposition~\ref{prop:matching-score} and~\eqref{eq:score-w1} still control the clipped score even at wrap endpoints.
+\end{remark}
+
+\subsection{Dense first-moment comparison via McKay's formula}
+\label{sec:mckay}
+
+\begin{proposition}[Regular versus edge-slice avoidance probability]
+\label{prop:mckay}
+Let $J$ be a fixed forbidden graph on $[n]$ of maximum degree $O(L)$, with $m_J$ edges, vertex degrees $j_v$, mean degree $\bar{j} := 2m_J/n$, and population degree variance $v_J := n^{-1}\sum_{v = 1}^n (j_v - \bar{j})^2$. For matched $p = d/(n - 1)$ bounded away from $0$ and $1$, assuming McKay~\cite[Corollary~5]{McKay2010},
+\begin{equation}\label{eq:mckay}
+  \ln\frac{\Prob_R(J \text{ avoided})}{\Prob_M(J \text{ avoided})}
+  = \frac{p}{2q}(\bar{j} - v_J) + o(1).
+\end{equation}
+Furthermore, for every finite $n \ge 4$ and any mask $J$ with $B_J := \sum_v \binom{j_v}{2}$, the exact variance of the number of edges of $R$ inside $J$ is
+\begin{equation}\label{eq:exact-mask-var}
+  \Var_R\bigl(|E(R) \cap E(J)|\bigr)
+  = pq\biggl[m_J - \frac{2 B_J}{n - 2} + \frac{4(\binom{m_J}{2} - B_J)}{(n - 2)(n - 3)}\biggr].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $m_J = O(nL)$ and the prescribed degrees are regular, the hypotheses of McKay~\cite[Theorem~3 and Corollary~5]{McKay2010} hold, giving
+\[
+  \ln\frac{\Prob_R(J \text{ avoided})}{q^{m_J}}
+  = \frac{p}{q}\biggl(\frac{m_J}{n} - \frac{\sum_v j_v^2}{2n} + \frac{m_J^2}{n^2}\biggr) + o(1),
+\]
+as $\sum j_v^3$ and $\sum_{uv \in J} j_u j_v$ are $O(nL^3)$. On the slice $M$, expanding $(q\binom{n}{2})_{m_J}/(\binom{n}{2})_{m_J}$ yields $\ln(\Prob_M(J \text{ avoided})/q^{m_J}) = -(p/q)m_J^2/n^2 + o(1)$. Subtracting gives~\eqref{eq:mckay}. For~\eqref{eq:exact-mask-var}, two distinct pair indicators in $R$ have covariance $-pq/(n - 2)$ when incident (by uniform neighbourhoods) and $2pq/[(n - 2)(n - 3)]$ when disjoint (by symmetry and the deterministic total edge count). Summing over the $B_J$ incident and $\binom{m_J}{2} - B_J$ disjoint unordered pairs of $J$ yields~\eqref{eq:exact-mask-var}.
+\end{proof}
+
+% =====================================================================
+\section{Proof of Corollaries~\ref{cor:interior}--\ref{cor:list-dp}: Erd\H{o}s--R\'enyi Transfers}
+\label{sec:transfers}
+% =====================================================================
+
+\subsection{Fixed-density interior CLTs and all-order widths (Corollary~\ref{cor:interior}(a)--(c))}
+\label{sec:transfers-interior}
+
+Fix $0 < p_* < 1 - e^{-2}$ ($A > 1$), $q_* = 1 - p_*$, and $d = (n - 1)p_* + O(1)$. Define $\pi_i, \mu_i$ at $p_*$, $a := \max\{i : \mu_i \ge 1/\ln L\}$, $b := a - 1$, $\ell := a - 2$, $f := a - 3$, $x_n := \ln\mu_a/L$, $s_0 := A\ln(n/s_0)$, $k_0 := n/s_0$, and $B_0 := s_0^2/A$. Set $I(y) := y + (1 - y)\ln(1 - y)$ and $J(y) := A I(y)/y$. At an interior limit $x \in (0, 1)$, put $m := A - x$, let $P_m(j) \propto \exp(\zeta j - j^2/A)$ on $j \in \mathbb{Z}_{\ge 0}$ have mean $m$, set $B_{\mathrm{free}} := P_m(0)$, $t := \min(B_{\mathrm{free}}, J^{-1}(x))$, and $u := (1 - t)P_{m/(1 - t) - 1}(0)$. The unique packing transition $x_c \in (0, 1/2)$ solves $J(B_{\mathrm{free}}) = x$~\cite{Kurz2026ChiV62}.
+
+For $h \ge 1$, set $Z_h(\tau) := \sum_{i = 1}^h \pi_i e^{i\tau}/i!$ and
+\[
+  W_h(v, j) := \ln\Gamma(v + 1) - \ln\Gamma(j + 1) + \inf_\tau\bigl[j\ln Z_h(\tau) - v\tau\bigr].
+\]
+For $h = f$, clip the infimum to $|\tau - 2(f - 1/2)/A - \ln f| \le C$ with the constant of~\cite{Kurz2026ChiV62}. Choose $\nu \in (\sup_x(t + u), 1)$ and define the clipped three-layer matching score
+\begin{equation}\label{eq:score-Fk}
+  F_k := \ln \sum_{|\calM| \le \lfloor\nu k_0\rfloor} \exp W_f\bigl(n - |\cup\calM|,\, k - |\calM|\bigr), \qquad
+  \Exp_{p_*} F_{z_n} = 0,
+\end{equation}
+summing over disjoint families $\calM$ of available $a, b, \ell$-labels. The score slope in $k$ is $(1 + o(1))B_0$ near $n/k = s_0 + O(\ln L/L)$, and inserting a size-$i$ label multiplies weight by at most $C k/(\mu_i Q_i(V))$ where $Q_i(V) = (|V|)_i/(n)_i$, so $F_k$ satisfies Proposition~\ref{prop:matching-score}; in particular the zero of $\Exp_R F_k$ differs from $z_n$ by $O(L^4)$ colours. Define
+\[
+  (c_a, c_b) := \begin{cases}
+    (0,\, t z_n/\mu_b), & x \le x_c, \\
+    \bigl(\ln(1 + z_n \widehat{\pi}_a/\mu_a),\, \ln(1 + z_n \widehat{\pi}_b/\mu_b)\bigr), & x > x_c,
+  \end{cases}
+  \qquad
+  S^2 := \mu_a c_a^2 + \mu_b c_b^2, \qquad
+  \sigma_n := \frac{S}{B_0},
+\]
+where $\widehat{\pi}_i = \pi_i e^{i\tau}/(i! Z_b(\tau))$ at the tilt $\tau$ giving the cap-$b$ law mean $n/z_n$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:interior}(a)--(c)]
+(a) By~\cite[Theorem~24.1(a)]{Kurz2026ChiV62}, $(\chi(P) - z_n)/\sigma_n \Rightarrow \calN(0, 1)$, with $\sigma_n = n^{\max(x, 1 - x)/2 + o(1)} \gg L^4$. By Theorem~\ref{thm:master}(b), the quantile coupling gives $|\chi(R) - \chi(P)| = O_P(L^4) = o_P(\sigma_n)$, proving~\eqref{eq:interior-clt} by Slutsky's theorem. Uniform CDF convergence to $\Phi$ gives the fixed-mass width asymptotic. Parts~(b) and~(c) of~\cite[Theorem~24.1]{Kurz2026ChiV62} transfer identically for $A = 1$ and $A < 1$ on $(x_-, A)$.
+
+(b) Since $\beta_n = \max(x_n, 1 - x_n)/2 \ge 1/4 - o(1)$, Theorem~\ref{thm:master}(b) couples $\chi(R)$ and $\chi(P)$ to error at most $n^{1/8}$ whp. Enlarging each tested interval at both ends by $n^{1/8}$ and applying the all-order width bounds of~\cite[Theorem~24.1(a)]{Kurz2026ChiV62} with $\varepsilon/2$ (for $0 < \varepsilon < 1/8$, then by monotonicity) proves~\eqref{eq:all-order-width}.
+
+(c) For arbitrary $p_n = d/(n - 1) \to 1/2$, eventually $H_n = 1/[-\ln(1 - p_n)] \to 1/\ln 2 > 1.43$ and $p_n < 1 - e^{-100/143}$. Applying Theorem~\ref{thm:master}(b) directly at $p_n$ transfers both the full-sequence moving-density width theorem and the free-phase moving-density Gaussian limit of~\cite{Kurz2026ChiV62}.
+\end{proof}
+
+\subsection{Same-graph fluctuation identification and weighted pair splitting (Corollary~\ref{cor:interior}(d))}
+\label{sec:transfers-joint}
+
+Let $I$ denote the menu of independent label bits of bias $\pi_i$ on sizes $a, b, \ell$. We first prove an unconditional second-moment comparison between $P = G(n, p_*)$ and $I$ for the score~\eqref{eq:score-Fk}.
+
+\begin{proposition}[Weighted pair-splitting comparison for $F_k$]
+\label{prop:weighted-split}
+Throughout the band $k = z_n + O(\sigma_n)$ (including endpoints) at fixed $p_* \in (0, 1)$,
+\begin{equation}\label{eq:score-P-I}
+  \bigl|\Exp_P F_k - \Exp_I F_k\bigr| + \bigl|\sd_P F_k - \sd_I F_k\bigr| \le n^{o(1)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Split each pair $e \in \binom{[n]}{2}$ sequentially into private copies for each label using $e$. In any hybrid model, with the current pivot $e$ temporarily absent from all labels, write $R_0$ for the base partition sum, $F_0 = \ln R_0$, and $W := 1 + |F_0 - c|$ for a real constant $c$ (or $W \equiv 1$). For $j \in \{1, 2\}$, $W/R_0^j$ is \emph{decreasing} in all absence bits since $(1 + |z - c|)e^{-jz}$ is nonincreasing. Let $\rho(\calM')$ be the base Gibbs weight, $A_U$ the viability of pivot label $U$ (all its other pairs absent), and $b_U(\calM')$ its insertion ratio into $\calM'$ (zero if forbidden). Put
+\begin{gather*}
+  r_U := \bfone_{A_U}\sum_{\calM'} \rho(\calM') b_U(\calM'), \qquad
+  \eta_U := \frac{\ln(1 + r_U)}{r_U} \le 1, \\
+  d_U := \ln(1 + r_U) = \bfone_{A_U}\sum_{\calM'} \rho(\calM') b_U(\calM') \eta_U.
+\end{gather*}
+We claim uniformly across all hybrids and pivots that
+\begin{equation}\label{eq:weighted-pair-bound}
+  \Exp\Bigl[W \sum_{U \ne V} d_U d_V\Bigr] \le n^{-2 + o(1)} \Exp W.
+\end{equation}
+Given one or two available base matchings $\calM'$ (and $\calN'$), the remaining bits are still independent product bits. Since $W/R_0^j$ is decreasing and viability is increasing in absence bits, Harris's inequality gives
+\begin{equation}\label{eq:harris-sep}
+  \Exp\Bigl[\frac{W}{R_0^j}\bfone_{A_U \cap A_V} \;\Big|\; \calM', \calN'\Bigr]
+  \le \Exp\Bigl[\frac{W}{R_0^j} \;\Big|\; \calM', \calN'\Bigr]\Prob(A_U \cap A_V \mid \calM', \calN'),
+\end{equation}
+and resumming base weights recovers $\Exp[W\sum\rho(\calM')] = \Exp W$ ($j = 1$) or $\Exp[W\sum\rho(\calM')\rho(\calN')] = \Exp W$ ($j = 2$). Because the factors $\eta_U$ are not monotone, in every case below every $\eta$ factor is either bounded above by~$1$ or resummed back into $d_U$ or $d_V$ \emph{before}~\eqref{eq:harris-sep} is applied. Each retained pivot insertion charged its ordinary probability costs at most $C k L^2/n^2 = n^{-1 + o(1)}$ after cancelling $Q_i(V)$. We bound~\eqref{eq:weighted-pair-bound} in three cases:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $|U \cap V| > 40$: retain the smaller $U$ (breaking ties deterministically), bound $d_U \le r_U$ (dropping $\eta_U \le 1$) and $d_V \le C L \bfone_{A_V}$, and apply~\eqref{eq:harris-sep} with $j = 1$. Given base $\calM'$ and $A_U$, a dominant overlap $> 0.85|V|$ with $U$ leaves $h \ge 1$ outsiders costing $L^{O(h + 1)} n^h q_*^{h(|V| - h)} = n^{-1 + o(1)}$; an equally large overlap with a block of $\calM'$ has $h > 40$ (since $U \cap \calM' = \varnothing$). Otherwise, sample $V$ uniformly from \emph{all} $|V|$-sets of $[n]$ (dropping the pivot constraint at cost $q_*^{-1}$) and let $z := \sum_B (v_B - 1)_+$ count repeats across blocks $B \in \calM' \cup \{U\}$ of multiplicity $v_B \le 0.85|V|$. Each block contributes boost at most $q_*^{-0.85|V|(v_B - 1)_+/2}$, giving total boost $n^{(0.85 + o(1))z}$ against repeat probability $(CL^2/n)^z$ with $z \ge 40$, totalling $\mu_{|V|} n^{-6 + o(1)} = o(n^{-2})$ since $\mu_{|V|} \le n^{3 + o(1)}$. Multiplying by the $n^{-1 + o(1)}$ insertion cost of $U$ gives $n^{-2 + o(1)}$.
+\item $|U \cap V| \le 40$, and either $V$ meets some block of $\calM'$ in $> 40$ vertices or $U$ meets some block of $\calN'$ in $> 40$ vertices: both subcases may occur simultaneously, so by nonnegativity we cover them by their union, running each sum without excluding the other. In the first subcase, the condition does not involve $\calN'$, so summing $\calN'$ over its \emph{full} range recovers $d_V$ exactly and bounds $d_V \le C L \bfone_{A_V}$; only then drop $\eta_U \le 1$ and apply~\eqref{eq:harris-sep} with $j = 1$. Given $\calM'$ and $A_U$, the repeat bound above applies unless $V$ has a dominant block ($> 0.85|V|$) in $\calM'$; retaining the pivot constraint there forces both pivot vertices to be prescribed outsiders (since $\calM' \cap U = \varnothing$), giving
+\[
+  n \sum_{2 \le h < 0.15|V|} L^{O(h + 1)} n^{h - 2} q_*^{h(|V| - h)} \le n^{-2 + o(1)}.
+\]
+The second subcase is symmetric, summing $\calM'$ over its full range first.
+\item All remaining pairs: drop both $\eta_U, \eta_V \le 1$ and apply~\eqref{eq:harris-sep} with $j = 2$. Mutual overlap $\le 40$ costs a constant. For intersections with the opposite base, every block multiplicity is at most $40$ and the two pivot vertices lie in distinct opposite blocks (bases exclude pivot labels), so the mean repeat boost is $(1 + CL^2/n)^{O(L)} = 1 + o(1)$. Each insertion sum costs $n^{-1 + o(1)}$, completing~\eqref{eq:weighted-pair-bound}.
+\end{enumerate}
+
+At a pivot split, the common and private experiments share identical single-label marginals. For $g(z) = z$ or $(z - c)^2$, expanding $g(F_0 + \ln(1 + \sum \xi_U r_U))$ around $F_0$ and subtracting single increments leaves a remainder bounded by $\sum_{U \ne V} d_U d_V$ for $g(z) = z$ and by $C(1 + |F_0 - c| + L^2)\sum_{U \ne V} d_U d_V$ for $g(z) = (z - c)^2$ (integrating $(g'' - g')(F_0 + \ln(1 + s))/(1 + s)^2$ over rectangles and using $(1 + x + y)^2 \ge (1 + x)(1 + y)$ and $\ln(1 + \sum r_i) \le \sum d_i$). Using~\eqref{eq:weighted-pair-bound} and summing over all $\binom{n}{2}$ pivots gives $|\Delta \Exp F_k| \le n^{o(1)}$ and $|\Delta \sqrt{1 + \Exp(F_k - c)^2}| \le n^{-2 + o(1)}$ per pivot; summing and minimizing over $c$ proves~\eqref{eq:score-P-I}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:interior}(d)]
+We take as inputs from~\cite{Kurz2026ChiV62} at deterministic $k = z_n + O(\sigma_n)$: (i) in the independent menu $I$, $F_k - \Exp_I F_k = \sum_{i \in \{a, b\}} c_i(N_i - \mu_i) + o_P(S)$, and (ii) for integer $k$, $\Prob_P(\chi \le k,\, F_k < -L^{12}) + \Prob_P(\chi > k,\, F_k > L^{12}) = o(1)$. (Notice that Proposition~\ref{prop:weighted-split} supplies $|\Exp_I F_k - \Exp_P F_k| \le n^{o(1)}$ unconditionally.)
+
+In the pivot-splitting interpolation of Proposition~\ref{prop:weighted-split}, for any real smooth function $g$ of $\ln v$, both $g(\ln v) \pm (\|g'\|_\infty + \|g''\|_\infty)\ln v$ are concave in $v > 0$. Since the common pivot experiment places all mass at the two endpoints of $v = 1 + \sum r_U \xi_U$ with the same mean as the private experiment, the chord inequality bounds the pure-log characteristic-function step error at frequency $O(1/S)$ (applying it to real and imaginary parts separately, with a factor of~$2$) by $O(1/S)$ times the conditional mean-log gain, telescoping to $n^{o(1)}/S$ by Proposition~\ref{prop:weighted-split}. Multiplying by the standardized count characteristic function $\prod_T (1 + b_T \xi_T)$ ($|b_T| \le C/\sqrt{\mu_i}$), the pairwise count remainder vanishes as in Proposition~\ref{prop:top-counts}, and the cross term from a single $T$ with $\xi_T = 1$ versus other pivot labels $U \ne T$ sums to $(C/(S\sqrt{\mu_i}))\Exp[\bfone_{T\text{ viable}} d_U]$. This vanishes in three overlap cases: for $|U \cap T| \le 40$, condition on $A_T$ and $\calM'$ and apply Harris to $A_U$ and $1/R_0$ (cost $\mu_i n^{-1 + o(1)}$ before normalization); for $|U \cap T| > 40$ and $|U| \ge |T|$, cap $d_U \le C L \bfone_{A_U}$ (cost $\mu_i n^{-1 + o(1)}$); for $|U \cap T| > 40$ and $|U| < |T|$, retain $r_U$, apply Harris to the joint event $A_U \cap A_T$ given $\calM'$, and sum first over $T$ (via Case~1 of Proposition~\ref{prop:weighted-split}), then over $U$, then over $\calM'$ (cost $n^{o(1)}$ before normalization). All normalized errors vanish since $\sqrt{\mu_i}/n$ is polynomially small for $x < 1$.
+
+Thus $(F_k - \Exp_P F_k)/S$ and $(N_i - \mu_i)/\sqrt{\mu_i}$ have asymptotically identical joint laws in $P$ and $I$, transferring the linear projection to $P$. Letting $Z := \sum_{i \in \{a, b\}} c_i(N_i - \mu_i)/S$ and $k = \lfloor z_n + y \sigma_n\rfloor$, the score slope gives $F_k/S = y + Z + o_P(1)$; input~(ii) and the continuous Gaussian limit of $Z$ identify $\{\chi \le k\}$ with $\{Z \ge -y\}$ up to $o(1)$ probability on any finite grid, yielding~\eqref{eq:same-graph-interior} in $P$. Proposition~\ref{prop:top-counts} transfers this joint law to $R$.
+\end{proof}
+
+\subsection{Sparse-top endpoints (Corollary~\ref{cor:endpoints})}
+\label{sec:transfers-endpoints}
+
+Let $A > 1$, $d = (n - 1)p_* + O(1)$, $r = a$ when $x_n \to 1$ and $r = b$ when $x_n \to 0$, $h := r - 1$, $\mu := \mu_r$, and $D := \mu r^2/n$ with $|\ln D| = o(L)$. Define the one-menu endpoint score
+\[
+  F_s(k) := \ln \sum_{|\calM| \le \delta k_0} \exp W_h\bigl(n - r|\calM|,\, k - |\calM|\bigr)
+\]
+using only $r$-labels (fixed small $\delta > 0$, no clip in $W_h$), and let $z$ solve $\Exp_I F_s(z) = 0$. Set $Q_j := (n - rj)_r/(n)_r$, $M_j := \mu^j (n)_{rj}/(j! (n)_r^j)$, $J_* := \max\{0 \le j \le n/r : M_j \ge 1\}$, and $g := \ln[J_*/(\mu Q_{J_*})]$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:endpoints}]
+Each tabulated scale in Corollary~\ref{cor:endpoints}(a)--(c) has order $n^{1/2 + o(1)} \gg L^4$. Thus Theorem~\ref{thm:master}(b) transfers all marginal Gaussian limits and fixed-mass widths directly from~\cite[\S31]{Kurz2026ChiV7} (enlarging intervals by $n^{1/8}$ for part~(b)).
+
+For the same-graph identification~\eqref{eq:same-graph-endpoint}, recall from~\cite[\S31.2]{Kurz2026ChiV7} that $\Exp_I |F - F_s| = o(n^{1/4})$ at deterministic trials $k$. At every pivot split, $\ln(e^F + e^{F_s})$ is the log of a nonnegative affine function of the competing pivot bits, so its conditional expectation only increases under splitting by the chord argument of Section~\ref{sec:transfers-joint}. Hence
+\[
+  \Exp_P |F - F_s| \le 2\Exp_I \ln(e^F + e^{F_s}) - \Exp_P F - \Exp_P F_s \le \Exp_I |F - F_s| + 2\ln 2 + n^{o(1)},
+\]
+using Proposition~\ref{prop:weighted-split} for $F$ and~\eqref{eq:overlap-top} directly for $F_s$ (since $\mu = n^{1 + o(1)}$ and insertion changes $F_s$ by $O(L)$). The same pivot bound transfers the joint law of $(F_s, \nu_r, N_r)$ between $P$ and $I$ on polynomial scales. By the grid argument of Section~\ref{sec:transfers-joint} and the event comparison, $B_0(\chi - z) = -F_s(z) + o_P(s_{\log})$ in $P$, where $s_{\log}$ is $B_0$ times the chromatic scale, and Proposition~\ref{prop:top-counts} transfers this joint law (together with $\nu_r$ and $N_r$) to $R$. For $D \to d_0 \in [0, e]$,~\cite[\S31.3]{Kurz2026ChiV7} shows that the add-one increments of $F_s/\ln(z/\mu)$ and $\nu_r$ converge to each other in $L^2$ in the independent menu, so tensorizing variance gives $\Var_I(F_s(z)/\ln(z/\mu) - \nu_r) = o(\mu)$, yielding~\eqref{eq:same-graph-endpoint} (and for $D \to \infty$ the projection of~\cite[\S31.4]{Kurz2026ChiV7} yields the $N_r$ formula). Note that for $0 < d_0 \le e$, putting $u = d_0 w \in (0, 1]$ gives $v(d_0) - w^2 = w(1 - u/2 - e^{-u}) > 0$, showing that a count-only projection misses fluctuations whenever $d_0 > 0$.
+\end{proof}
+
+\subsection{Sublinear-density CLTs (Corollary~\ref{cor:sublinear-clt})}
+\label{sec:transfers-sublinear}
+
+For $p_0 = o(1)$ and $d = (n - 1)p_0 + O(1)$, evaluate $H = 1/[-\ln(1 - p_0)]$, $A = 2H$, $s_0, k_0, B_0, a, b, \mu_i, x_n$ at $p_0$ (with cutoff $1/\ln L$), and set
+\[
+  T_i := \frac{k_0}{\sqrt{2\pi H}}\exp\Bigl[-\tfrac{1}{2}(i - s_0)^2\Bigl(\frac{1}{H} + \frac{1}{s_0}\Bigr)\Bigr], \qquad
+  \sigma_{\mathrm{tot}} := \frac{\sqrt{\sum_{i \in \{a, b\}} \mu_i \ln^2(1 + T_i/\mu_i)}}{B_0}.
+\]
+
+\begin{proof}[Proof of Corollary~\ref{cor:sublinear-clt}]
+(a) For $p_0 L \ge 4 + \eta$, $h_n = 2H/L$ is bounded away from $1/2$. Splitting at $x = (1 - 2h)/2$ shows $\varpi_n \ge (1 - 2h_n)/4 > 0$, uniformly positive up to $o(1)$ endpoint errors. By Theorem~\ref{thm:master}(b), $W_1(\chi(R), \chi(P)) = O(L^4/p_0) = O(L^5)$, so Markov's inequality couples $\chi(R)$ and $\chi(P)$ to error at most $L^6$ whp. Enlarging every tested interval at both ends by $L^6$ (which is smaller than every positive power of~$n$, even when $(1 - 2h_n)/4 < 1/8$) and applying the sublinear width bounds of~\cite{Kurz2026ChiV62} proves part~(a).
+
+(b) The width lower bound in part~(a) forces $\sigma_{\mathrm{tot}} \gg L^5$ on the stated sequences (otherwise tightness contradicts anti-concentration), so Theorem~\ref{thm:master}(b) transfers the Gaussian limits of~\cite{Kurz2026ChiV62} directly.
+
+(c) Whenever $\sigma_{\mathrm{tot}} \gg L^4/p_0$, Theorem~\ref{thm:master}(b) transfers the binomial Gaussian limit of~\cite{Kurz2026ChiV62}. For $p_0 L \ge 4 + C\ln L/L$ with fixed $C > 140$, $H \le L/4 - (C/16)\ln L + O(1)$, yielding $\sigma_{\mathrm{tot}} \gtrsim L^{C/16 - 15/4} \gg L^5 = \Omega(L^4/p_0)$. For $p_0 = c_1/L$ with $2 < c_1 \le 4$ and $0 < x < 2 - 4/c_1$, the scale is $n^{\min(x, 2 - 4/c_1 - x)/2 + o(1)} \gg L^5$.
+\end{proof}
+
+\subsection{List and correspondence colouring at fixed density (Corollary~\ref{cor:list-dp})}
+\label{sec:transfers-list-dp}
+
+\begin{proof}[Proof of Corollary~\ref{cor:list-dp}]
+(a) Fix $\delta > 0$ with $p_* + \delta < 1$. By Theorem~\ref{thm:sublinear}(a) (or the qualitative sandwich of~\cite{BehagueIlkovicMontgomery2025}), whp $R \subseteq G(n, p_* + \delta)$. By monotonicity of $\chiDP$ and~\cite[Theorem~2]{Kurz2026ListGap} (relative to~\cite{ChenLiuYan2026}), whp
+\[
+  \chiDP(R) \le \chiDP\bigl(G(n, p_* + \delta)\bigr) \le \bigl(100\lambda(p_* + \delta) + o(1)\bigr)\frac{n}{\ln n}.
+\]
+Since $\lambda(p) = -\ln(1 - p)$ is continuous and $\chi(R) = (1 + o(1))\lambda(p_*)n/(2\ln n)$ whp (by~\cite{GaoIsaevMcKay2022} or Theorem~\ref{thm:sublinear}), letting $\delta \downarrow 0$ diagonally gives~\eqref{eq:dp-reg}.
+
+(b) By Theorem~\ref{thm:sublinear}(a)--(b) at linear density, whp $G^- \subseteq R \subseteq G^+$ with $p_\pm = p(1 \pm C\sqrt{L/n}) = p_* + o(1)$ and $\chi(G^+) - \chi(R) \le \chi(G^+) - \chi(G^-) = O(\sqrt{nL}) = o(n\ln L/L^3)$. By monotonicity of $\ch$ and~\cite[Theorem~1]{Kurz2026ListGap} applied uniformly on a compact neighbourhood of $p_*$, whp
+\[
+  \ch(R) \le \ch(G^+) \le \chi(G^+) + C_{p_*}\frac{n\ln L}{L^3} \le \chi(R) + (C_{p_*} + o(1))\frac{n\ln L}{L^3},
+\]
+proving~\eqref{eq:list-reg}.
+\end{proof}
+
+% =====================================================================
+\section{Dense Alternating Paths and Fixed-Ratio Non-Concentration}
+\label{sec:paths}
+% =====================================================================
+
+We now begin the self-contained regular-space analysis proving Theorem~\ref{thm:direct-clt}. Throughout Sections~\ref{sec:paths}--\ref{sec:completion}, $p = d/(n - 1) \to p_* \in (0, 1)$.
+
+\subsection{Dense enumeration and alternating five-paths}
+\label{sec:dense-paths}
+
+Write $U(\mathbf{d})$ for the uniform realization of a degree sequence $\mathbf{d}$ on $N$ vertices with even sum, mean degree $\bar{d}$, density $z = \bar{d}/(N - 1)$ bounded away from $0$ and $1$, and maximum deviation $\max_i |d_i - \bar{d}| \le \Delta_{\mathrm{deg}} = O(N^{1/4})$. By Liebenau and Wormald~\cite[Corollary~1.5]{LiebenauWormald2017} (since the variance correction is $o(1)$), the number of realizations is
+\begin{equation}\label{eq:lw-enum}
+  (1 + o(1))\sqrt{2}\,e^{1/4}\,\bigl[z^z(1 - z)^{1 - z}\bigr]^{\binom{N}{2}} \prod_{i = 1}^N \binom{N - 1}{d_i}.
+\end{equation}
+By Stirling's formula and Taylor expansion, $\mathbf{d}$ has probability at least $e^{-O(N\ln N)}$ under $G(N, z)$. Hence, by the $1/4$-net Hoeffding argument of Lemma~\ref{lem:five-step}, the adjacency matrix differs from $z(\mathbf{J} - I)$ in operator norm by at most $n^{3/5}$ outside probability $e^{-\Omega(n^{6/5})}$.
+
+\begin{lemma}[Dense five-path count and constraint induction]
+\label{lem:dense-five}
+For $\Delta_{\mathrm{deg}} = O(1)$ on the spectral event, between any two distinct vertices $u, v$, the number of simple paths of length~$5$ matching a prescribed alternating edge/nonedge string with $i$ edge positions is
+\[
+  n^4 p^i q^{5 - i}\bigl(1 + O(1/n)\bigr),
+\]
+and excluding $O(L^2)$ prescribed pairs or internal vertices costs relative $O(L^2/n)$. In a uniform admissible path, any additional specified pair occurs with probability $O(1/n)$ if incident to $\{u, v\}$ and $O(1/n^2)$ otherwise.
+
+Consequently, in $R = G_{n,d}$ conditioned on any $O(L^2)$ specified pair statuses, any further pair has conditional edge probability $p + O(L^2/n)$, and either status can be forced at total variation cost $O(L^2/n)$ relative to the target conditional law by toggling an alternating five-path when needed. In particular, joint probabilities of $O(L^2)$ pair statuses agree with product measure within factor $1 + O(L^4/n)$.
+\end{lemma}
+
+\begin{proof}
+Divide the adjacency and complement matrices by $np$ and $nq$ to write $P_0 + E$ with $\|E\| = O(n^{-2/5})$, bounded absolute row sums, and signed row sums $O(1/n)$. Every mixed word containing both $P_0$ and $E$ has entries $O(n^{-2})$ by summing across the run of $E$'s adjacent to $P_0$, and the five-fold error word has entries at most $\|E e_u\|_2 \|E\|^3 \|E e_v\|_2 = O(n^{-2.2})$. Repeated vertices cost $O(n^3)$ walks. Forcing a pair status compares fibres of masses $m_1, m_0$ via forward ($p^2 q^3$) and reverse ($p^3 q^2$) five-path counts avoiding existing constraints:
+\[
+  |m_1 p^2 q^3 - m_0 p^3 q^2| \le C(L^2/n)(m_0 + m_1).
+\]
+Inducting on the $O(L^2)$ constraints keeps each fibre mass at least $e^{-O(L^2)}$, absorbing the exceptional norm contribution $e^{-\Omega(n^{6/5})}$. Under the uniform incidence law on switched pairs, both marginals lie within $O(L^2/n)$ of uniform, and conditional on the path vertices both endpoints are uniform given the specified statuses.
+\end{proof}
+
+\subsection{Degree transport, planting, and proof of Theorem~\ref{thm:direct-clt}(d)}
+\label{sec:fixed-ratio}
+
+\begin{lemma}[Transport with small constant error]
+\label{lem:transport}
+Fix $\sigma > 0$ and let $1 \le \Delta_{\mathrm{deg}} \le n^{1/4 - \sigma}$. Any target degree sequence $\mathbf{d}'$ within $\Delta_{\mathrm{deg}}$ of regular whose even sum differs from $nd$ by at most $\delta n$ ($0 < \delta < 1/2$) can be coupled with $R = G_{n,d}$ so that
+\begin{equation}\label{eq:transport}
+  \chi\bigl(U(\mathbf{d}')\bigr) \le \chi(R) + O(\Delta_{\mathrm{deg}} L^2)
+  \qquad \text{except with probability } C\delta + o(1),
+\end{equation}
+where $C$ is independent of $\delta$.
+\end{lemma}
+
+\begin{proof}
+First adjust the edge sum in at most $\delta n/2$ steps at disjoint vertex pairs by toggling a uniform alternating five-path between the designated endpoints (keeping intermediate degrees within~$1$ of regular). By Lemma~\ref{lem:dense-five}, each step incurs TV error $O(1/n)$ with constant independent of $\delta$, totalling $C\delta/2$.
+
+Next perform at most $2n\Delta_{\mathrm{deg}}$ unit degree transfers from a vertex $v$ of excess degree to $u$ of deficit degree: choose a uniform neighbour $w \ne u$ of $v$ nonadjacent to $u$, and replace edge $vw$ by $uw$. Write $Z$ for the codegree of $u, v$ plus the edge indicator of $uv$. Conditioned on $uv$ and the remaining neighbourhoods $B_u, B_v$ of $u, v$, the completion count~\eqref{eq:lw-enum} is proportional up to bounded factors to $\exp(\sum_{j \in B_u} \theta_j + \sum_{j \in B_v} \theta_j)$ with $|\theta_j| = O((\Delta_{\mathrm{deg}} + 1)/n)$. Under independent uniform subsets these centred sums have bounded exponential moments, so Jensen and Cauchy--Schwarz transfer hypergeometric concentration of $Z$: $d_v - Z \ge c n$ outside an exponentially small event and $\Exp|Z - z_0| = O(\sqrt{n})$ for a deterministic $z_0$. Since $Z$ is preserved by the transfer, the output density against target counting measure is the source point mass times $1 + (d_u + 1 - d_v)/(d_v - Z)$ (with pre-transfer degrees), whose mean absolute deviation about $z_0$ is $O((\Delta_{\mathrm{deg}} + 1)n^{-3/2})$. Summing over at most $2n\Delta_{\mathrm{deg}}$ transfers costs $O(\Delta_{\mathrm{deg}}^2 n^{-1/2}) = o(1)$ in TV.
+
+Coupling each transition back to the exact uniform marginal by maximal coupling ensures all moves are genuine outside probability $C\delta/2 + o(1)$. Fix an optimal colouring of $R$; whp its classes have size $O(L)$ by Lemma~\ref{lem:dense-five}. Before failure, each added edge is monochromatic with probability $O(L/n)$ on good states; applying Markov's inequality (taking a fresh colour per monochromatic edge) proves~\eqref{eq:transport}.
+\end{proof}
+
+We also record the standard pair-overlap bound used throughout Sections~\ref{sec:paths}--\ref{sec:completion}: for $s \in \{a, b\}$, the same successive-ratio calculation as~\eqref{eq:overlap-top} shows that the sum of joint independence probabilities over distinct ordered $s$-labels meeting in $i \ge 2$ vertices is at most
+\begin{equation}\label{eq:pair-overlap}
+  \mu_s^2 n^{-2 + o(1)} + \mu_s n^{-1 + o(1)}
+\end{equation}
+in both $P$ and $R$ (via Lemma~\ref{lem:dense-five}); starting at $i = 3$ replaces $-2$ by $-3$, and ending at $s - 2$ replaces $-1$ by $-2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:direct-clt}(d)]
+Fix $0 < p_* \le 1 - e^{-2}$ and $0 < \kappa < 1/4$. Evaluate $\alpha_0$ at $p_*$, and take a large even $n_0$ with $\{\alpha_0(n_0)\} \in [\kappa, 1 - \kappa]$, $a = \lfloor\alpha_0(n_0)\rfloor$, and $\mu_0 = \binom{n_0}{a}(1 - p_*)^{\binom{a}{2}}$. Fix $\varepsilon_0 > 0$ so $\{\alpha_0(n)\} \in [\kappa, 1 - 3\kappa/4]$ on $[n_0, (1 + 2\varepsilon_0)n_0]$ with no integer jump.
+
+First, for $r \le \beta\sqrt{\mu_a}$, planting an ordered disjoint tuple of $r$ uniform $a$-sets in $R$ costs TV at most $1/10 + o(1)$ for small fixed $\beta > 0$: letting $X_r$ count such tuples, Lemma~\ref{lem:dense-five} extended to $f = O(r L^2 + L^2)$ constraints ($f^2/n = o(1)$) gives $\Exp X_r \le (1 + o(1))\mu_a^r$; meanwhile~\eqref{eq:pair-overlap} gives $\Var N_a \sim \mu_a$ and $\Exp I_{\mathrm{int}} \le (\mu_a^2 + \mu_a)n^{-1 + o(1)}$ for intersecting present pairs, so on $\{|N_a - \mu_a| \le K_0\sqrt{\mu_a},\, r^2 I_{\mathrm{int}}/\mu_a^2 = o(1)\}$ the likelihood ratio $X_r/\Exp X_r$ is at least $1 - O(K_0\beta + \beta^2) - o(1)$. Taking $\Exp(1 - X_r/\Exp X_r)_+$ with $K_0$ large then $\beta$ small gives TV $\le 1/10 + o(1)$.
+
+Choose $\delta > 0$ in Lemma~\ref{lem:transport} so $C\delta < 1/10$, and restrict to even orders satisfying
+\[
+  0 \le p_* n - 2\lfloor p_* n/2\rfloor < \delta/4.
+\]
+For every such $n$, $2\lfloor p_* n/2\rfloor = \lfloor p_* n\rfloor$. These admissible orders have bounded gaps depending only on $p_*$ and $\delta$ (by multiples of twice the denominator for rational $p_*$, and by compactness of the circle under dense rotation by $p_*$ for irrational $p_*$).
+
+Starting at the first admissible order $\ge n_0$, put $r := \lfloor\beta\sqrt{\mu_0}/2\rfloor$, and at each step advance from $n$ to the first admissible $n' \ge n + ra$, so $m := n' - n = ra + O(1)$ and $|d' - d - p_* m| < \delta/4$. Plant $r$ disjoint independent $a$-sets at order $n'$, remove them together with the $O(1)$ extra vertices (chosen blindly), and expose all edges touching this removed set $S$. Conditional on the exposure, the residual degrees $d' - \deg_S(v)$ are whp within $\Delta_{\mathrm{deg}} := 3\sqrt{m} L \le n^{1/4 - \kappa/8}$ of $d$, and their sum differs from $nd$ by at most $n\delta/4 + O(m^2) \le \delta n$. Applying Lemma~\ref{lem:transport} conditionally and undoing planting by maximal coupling shows that with failure probability $< 1/3$,
+\[
+  \chi(G_{n', d'}) \le \chi(G_{n, d}) + r + O(1 + \Delta_{\mathrm{deg}} L^2).
+\]
+
+If every admissible order in $[n_0, (1 + \varepsilon_0)n_0]$ had an interval $[s_n, s_n + \ell_{\mathrm{int}}]$ of mass $3/4$ with $\ell_{\mathrm{int}} = c\sqrt{\mu_0}/\ln n_0$, intersecting the three events at each step would give $s_{n'} - s_n \le r + \ell_{\mathrm{int}} + O(1 + \Delta_{\mathrm{deg}} L^2)$ across at most $J/(ra)$ steps (total increment $J \sim \varepsilon_0 n_0$). However, Theorem~\ref{thm:sublinear}(a)--(b) at linear density and Heckel~\cite[Corollary~2(a)]{Heckel2018} give $s_n = F(n) + o(n/L^2)$ at both endpoints, where $F(n) := n/(\alpha_0 - 1 - 2/[-\ln(1 - p_*)])$ has derivative $F'(n) = 1/a + (1 - \{\alpha_0\})/a^2 + O(L^{-3})$. Thus
+\[
+  \frac{\kappa J}{2a^2} \le \frac{J}{ra}\bigl(\ell_{\mathrm{int}} + O(1 + \Delta_{\mathrm{deg}} L^2)\bigr),
+\]
+contradicting $\ell_{\mathrm{int}} = c\sqrt{\mu_0}/\ln n_0$ for small fixed $c > 0$ since $\Delta_{\mathrm{deg}} L^2 = o(r/a)$. Choosing $\{\alpha_0(n_0)\}$ arbitrarily close to~$1$ along infinitely many even orders proves Theorem~\ref{thm:direct-clt}(d).
+\end{proof}
+
+% =====================================================================
+\section{Independent-to-Regular Packing Transfer and Variance}
+\label{sec:packing}
+% =====================================================================
+
+In the saturated phase ($A < x < 1$), set $s := a$, $\mu := \mu_a$, $S_{\mathrm{lbl}} := \binom{n}{s}$, $\pi := \pi_s$, and $s_n := \sqrt{\mu}$. In the jammed phase ($A < 1$, $0 < x < x_-$), set $s := b$, $\mu := \mu_b$, $S_{\mathrm{lbl}} := \binom{n}{s}$, $\pi := \pi_s$, and define
+\[
+  I(v) := v + (1 - v)\ln(1 - v), \quad
+  J(v) := \frac{A I(v)}{v}, \quad
+  K(v) := -A\ln(1 - v), \quad
+  J(t) = x, \quad
+  \gamma := K(t) - x,
+\]
+\[
+  Q_j := \frac{(n - bj)_b}{(n)_b}, \qquad
+  M_j := \frac{\mu^j (n)_{bj}}{j!\,(n)_b^j}, \qquad
+  J_* := \max\{j : M_j \ge 1\}, \qquad
+  g := \gamma L, \qquad
+  s_n := \frac{J_*}{g\sqrt{\mu}}.
+\]
+Let us verify the jammed parameter bounds. Strict convexity makes $J$ strictly increasing from $0$ to $A$. Differentiating $1 - m + A\ln m$ shows a unique root $m_* \in (0, A)$ since $1 - A + A\ln A > 0$. At $t_- := 1 - m_*$, $K(t_-) = t_-$ and $J(t_-) = x_- := A - m_*$. Because $K(t)/t$ increases, $\gamma = K(t) - x < 1 - A$, while the positive Taylor series of $K - 2J$ gives $\gamma > x$. Moreover, setting $r = \sqrt{m_*} = e^{-z}$ gives $A = r\sinh(z)/z$, and three differentiations show $z(2 + \cosh z) > 3\sinh z$ for $z > 0$, whence $x_- < (1 + 4r - 5r^2)/6 \le 3/10$; in particular $3x < 1$ strictly throughout $0 < x < x_-$. Stirling's formula gives $n^{-1}\ln M_j = vx/A - I(v) + o(1)$ uniformly for $v = bj/n \le 1$, so $b J_*/n \to t$ and $s_n = n^{(1 - x)/2 + o(1)}$.
+
+Write $V, N$ for the maximum matching size and label count in the independent coin menu of bias $\pi$. In the saturated case, toggling one bit changes the deficit $N - V$ by at most~$1$ and only when an intersecting label is present, so tensorizing variance gives $\Var(N - V) \le \mu^2 s^2/n = o(\mu)$. In the jammed case, Appendix~\ref{app:jammed} proves the independent-menu projection~\eqref{eq:app-proj}. In either case,
+\begin{equation}\label{eq:ind-proj}
+  \frac{V - c_s}{s_n} = \frac{N - \mu}{\sqrt{\mu}} + o_P(1) \;\Longrightarrow\; \calN(0, 1).
+\end{equation}
+
+\subsection{Local estimates and mixed-menu interpolation}
+\label{sec:mixed-menu}
+
+For $u \in [0, 1]$, form the \emph{mixed menu}: independently per $s$-label, use its actual graph indicator in $R$ with probability $u$, and an independent coin of bias $\pi$ with probability $1 - u$. A present label is \emph{pivotal} if deleting it lowers the maximum matching size.
+
+\begin{lemma}[Local constraints and pivotality]
+\label{lem:local-pivotal}
+Fix an $s$-label $W$ (and optionally a second $s$-label $T$ with $|W \cap T| \le 2$), arbitrary consistent pair constraints inside $W$ (and $T$), and $O(1)$ additional prescribed pair statuses. Ignore $W$ (and $T$). In the jammed case ($s = b$, $0 < x < x_-$):
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item The expected number of other graph $s$-labels sharing a pair with $W$ or $T$ or containing any of the $O(1)$ additional prescribed pairs is at most $n^{x - 1 + o(1)}$.
+\item The mixed menu off $\{W, T\}$ under these constraints lies within TV $n^{x - 1 + o(1)}$ of the ordinary mixed menu off $\{W, T\}$.
+\item Under these constraints, the probability that $W$ improves the maximum matching of the off-pair menu (either with $T$ omitted or with $T$ inserted) is at most
+\begin{equation}\label{eq:pivotal-bound}
+  n^{-x + o(1)} + n^{x - 1 + o(1)}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For intersections $i = |U \cap W|$ and $j = |U \cap T|$, Lemma~\ref{lem:dense-five} bounds the conditional probability by $C\pi q^{-\binom{i}{2} - \binom{j}{2}}$. If $i, j \le s/3$ with $i \ge 2$, choose $i$ vertices in $W$ and $h$ more in $T \setminus W$ (so $j \le h + 2$), giving fractional cost $(Cs^2/n)^{i + h}$: the $i$-sum starts at $n^{-2 + o(1)}$ and the $h$-sum is bounded (symmetrically for $j \ge 2$; if $i, j \le 1$, specifying an extra prescribed pair costs $n^{-2 + o(1)}$). For $\max(i, j) \in [s/3, 0.9s]$ the log bound is $-\Omega(L^2)$. For $\max(i, j) = s - h$ with $1 \le h < 0.1s$, the contribution is at most $C\binom{s}{h} n^h q^{\binom{s}{2} - \binom{s - h}{2} - \binom{h + 2}{2}}$, whose $h = 1$ term is $n^{-1 + o(1)}$ and remaining terms sum to $n^{-1.5 + o(1)}$. Multiplying by $\mu = n^{1 + x + o(1)}$ yields $n^{x - 1 + o(1)}$.
+
+(b) Impose the prescribed statuses sequentially using Lemma~\ref{lem:dense-five}, accumulating coupling error $O(L^4/n)$. Labels altered on constrained pairs are covered by part~(a) at each endpoint. For an auxiliary five-path edge, under the uniform incidence law each graph label meeting $W$ and $T$ in at most one vertex has presence probability $O(\pi)$ and is hit by the path with probability $O(s^2/n^2)$ (or $O(s/n)$ for the $O(s/n)$ fraction containing a path endpoint), costing $O(\mu s^2/n^2) = n^{x - 1 + o(1)}$ per step.
+
+(c) With $T$ omitted, compare to the ordinary mixed menu conditioned on $W$ present (with $T$ deleted): by part~(b) this costs $n^{x - 1 + o(1)}$, restoring $T$ costs $O(\pi)$, and by mode-averaged symmetry the probability that a present $W$ is pivotal is at most $(n/s)/[(1 + o(1))\mu] = n^{-x + o(1)}$. With $T$ inserted: if $W \cap T \ne \varnothing$, usefulness with $T$ implies usefulness without $T$; if $W \cap T = \varnothing$, compare to the ordinary mixed menu conditioned on both $W$ and $T$ present, where summing over ordered disjoint pairs bounds the expected number with $W$ pivotal by $(n/s)\Exp N_{\mathrm{mix}}$ divided by $(1 + o(1))\mu^2$, again giving~\eqref{eq:pivotal-bound}.
+\end{proof}
+
+\begin{proposition}[Transfer of~\eqref{eq:ind-proj} to the regular menu]
+\label{prop:reg-transfer}
+In both the saturated ($A < x < 1$) and jammed ($A < 1$, $0 < x < x_-$) regimes,~\eqref{eq:ind-proj} holds for the regular menu $(\nu_s, N_s)$ with the same deterministic centres $c_s$ and scales $s_n$. Moreover, in the saturated phase the entire $a$-label family converges in total variation to independent coins of bias $\pi_a$.
+\end{proposition}
+
+\begin{proof}
+Test the pair $((V - c_s)/s_n, (N - \mu)/\sqrt{\mu})$ by any bounded $1$-Lipschitz function for the $\ell_1$ metric, and let $D_W$ be its discrete increment on inserting $W$ into the menu off $W$. Note that $|D_W| \le 1/\sqrt{\mu} + I_M/s_n$, where $I_M$ indicates that $W$ improves the maximum matching of menu $M$. Differentiating with respect to $u \in [0, 1]$ gives
+\[
+  \sum_W \Bigl(\Prob(W\text{ independent})\Exp[D_W \mid W\text{ independent}] - \pi \Exp D_W\Bigr).
+\]
+Recall that $\mu_a = n^{x + o(1)}$ in saturation and $\mu_b = n^{1 + x + o(1)}$ in jamming (where $3x < 1$ strictly, since $x < x_- < 3/10$). By Lemma~\ref{lem:dense-five}, the bias difference $|\Prob(W\text{ ind}) - \pi| = O(\pi L^4/n)$ summed over all $W$ costs $O(\mu L^4/n)(1/\sqrt{\mu} + 1/s_n) = o(1)$ (using $3x < 1$ for the $1/s_n$ term in jamming).
+
+Now impose the $\binom{s}{2}$ pairs of $W$ absent one at a time. At each pivot, split the old law into the two fibres; comparing them along uniform five-path switch incidences (Lemma~\ref{lem:dense-five}) incurs a fibre-weighting error $O(L^2/n)(1/\sqrt{\mu} + 1/s_n)$ per step, matching the bias bound. On two incident graphs giving mixed menus $M, M'$ off $W$ (sharing private randomness),
+\[
+  |D_W(M) - D_W(M')| \le \bfone_{M \ne M'}\Bigl(\frac{2}{\sqrt{\mu}} + \frac{I_M + I_{M'}}{s_n}\Bigr).
+\]
+Charge every changed graph label $T \ne W$ to the endpoint where $T$ is present. For fixed $W$ and one step, labels $T$ with $|T \cap W| \ge 2$ contribute at most $\mu n^{-2 + o(1)} + n^{-1 + o(1)}$ by~\eqref{eq:pair-overlap} divided by $\mu$ (and starting at $|T \cap W| \ge 3$ replaces $-2$ by $-3$). Labels with $|T \cap W| \le 1$ require an auxiliary path edge and cost $O(\mu s^2/n^2)$ as in Lemma~\ref{lem:local-pivotal}(b). Multiplying by $O(\mu L^2)$ gives the total charge (with $\mu_a = n^{x + o(1)}$ in saturation and $\mu_b = n^{1 + x + o(1)}$ in jamming)
+\[
+  B_n := \mu^2 n^{-2 + o(1)} + \mu n^{-1 + o(1)}.
+\]
+In saturation ($s = a$), $B_n = n^{2x - 2 + o(1)} + n^{x - 1 + o(1)} \to 0$ for all $x < 1$, proving even TV convergence of the entire $a$-menu to independent coins.
+
+In jamming ($s = b$), $B_n = n^{2x + o(1)}$, so $B_n/\sqrt{\mu_b} = n^{(3x - 1)/2 + o(1)} = o(1)$, and overlaps $|T \cap W| \ge 3$ cost $(n^{2x - 1 + o(1)} + n^{x + o(1)})/s_n = n^{(3x - 1)/2 + o(1)} = o(1)$. For the remaining maximum-matching terms with $|T \cap W| \le 2$, fix a charged triple $(T, \text{path vertices}, \text{endpoint})$. At that endpoint the graph is uniform under the current constraints, fixed switch statuses, and $T$ present; at the toggled endpoint it is uniform under the toggled statuses. These are precisely the constraints of Lemma~\ref{lem:local-pivotal}. By Lemma~\ref{lem:local-pivotal}(a) at both endpoints, outside probability $n^{x - 1 + o(1)}$ no label off $\{W, T\}$ changes, so the two menus differ at most in $T$. Applying~\eqref{eq:pivotal-bound} to the common off-pair menu bounds the remaining cost by
+\[
+  O(B_n/s_n)\bigl(n^{-x + o(1)} + n^{x - 1 + o(1)}\bigr) = n^{(3x - 1)/2 + o(1)} + n^{(7x - 3)/2 + o(1)} = o(1),
+\]
+since $3x < 1$. Integrating over $u \in [0, 1]$ completes the transfer. In particular, in jamming $b\nu_b/n \to t$ in probability by Appendix~\ref{app:jammed}, $0 \le w^* - \nu_b \le 2N_a = o_P(s_n)$, and $\alpha(R) \le a$ whp since $\mu_{a + 1} = o(1)$.
+\end{proof}
+
+\subsection{Packing variance and explicit centre (Proof of Theorem~\ref{thm:direct-clt}(c))}
+\label{sec:pack-var}
+
+\begin{proof}[Proof of Theorem~\ref{thm:direct-clt}(c)]
+Fix $p_* \in (0, 1)$ and $0 < x < 1$. For a finite family $F$ of distinct $a$-labels, define its packing deficit $\Def(F) := |F| - \nu(F)$ and M\"obius inversion coefficients
+\[
+  \dMob(F) := \sum_{H \subseteq F} (-1)^{|F| - |H|} \Def(H).
+\]
+Because $\Def$ is additive across connected components of the label-intersection graph (joining two labels sharing a vertex), $\dMob(F) = 0$ whenever $F$ is disconnected or $|F| \le 1$. Let $Z_j$ count connected $j$-subfamilies of the present $a$-menu. We first prove that for every fixed $j \ge 2$ (in both $R$ and the independent menu),
+\begin{equation}\label{eq:Zj-bound}
+  \Exp Z_j \le n^{x - (j - 1)(1 - x) + o(1)} + n^{x - 1 + o(1)},
+\end{equation}
+where the second term alone bounds families containing a pair meeting in at least two vertices.
+
+By Lemma~\ref{lem:dense-five}, each $j$-tuple has regular joint probability within $1 + O_j(L^4/n)$ of the product-edge weight $q^{|\cup_{W \in F} \binom{W}{2}|}$ (which also dominates the independent-menu weight). Adding one arbitrary label to at most $j$ previous ones multiplies summed weight by at most $n^{C_j}$: for $u \le a/2$ vertices in the old union use $2^{ja}\mu_a(2a/n)^u q^{-\binom{u}{2}}$, and for $u \ge a/2$ use $2^{ja} n^{a - u} q^{\binom{a}{2} - \binom{u}{2}}$, both polynomially bounded by log-convexity. Choose an integer $B_{\mathrm{ov}} > j C_j + 10$. By the successive ratios of~\eqref{eq:pair-overlap}, any pair with overlap in $[B_{\mathrm{ov}}, a - B_{\mathrm{ov}}]$ costs at most $n^{2x - B_{\mathrm{ov}} + o(1)} + n^{x - B_{\mathrm{ov}} + o(1)}$, contributing $o(n^{-2})$ after arbitrary extension.
+
+For all remaining tuples, pairwise overlaps lie below $B_{\mathrm{ov}}$ or above $a - B_{\mathrm{ov}}$; the latter relation (with equality) is transitive by the gap. Contract its equivalence classes and order them so each new class meets an earlier one, starting each class with a representative meeting an earlier label if possible. The initial label costs $\mu_a$. Each subsequent class representative costs $n^{x - 1 + o(1)}$ (meeting the old union with bounded pairwise overlaps). Any additional member of a class with $v$ vertices outside earlier members of its class has at most $n^{v + o(1)}$ choices and requires at least $v(a - O_j(B_{\mathrm{ov}}))$ new pairs up to $O_j(B_{\mathrm{ov}}^2)$, costing $n^{-v + o(1)}$; the first extra member has $v \ge 1$, saving $n^{-1 + o(1)}$. Singleton classes give the first term of~\eqref{eq:Zj-bound}, and putting a pair with overlap $\ge 2$ first yields $\mu_a^2 n^{-2 + o(1)}$, proving~\eqref{eq:Zj-bound}.
+
+Fix $k$ with $k(1 - x) > x$, and let $\Def_k$ sum $\dMob(F)$ over present connected families of size $2 \le |F| \le k$. By M\"obius inversion, $\Def_k$ is exact on components of size $\le k$, while in any larger component every connected subset of size $\le k$ extends to a connected $(k + 1)$-set, giving $|\Def - \Def_k| \le C_k Z_{k + 1}$. By~\eqref{eq:Zj-bound} and Lemma~\ref{lem:dense-five} (separating overlapping and vertex-disjoint witness pairs), $\Exp Z_{k + 1}^2 = o(1)$ in both models. For $\Var \Def_k$, overlapping pairs contribute at most $O_k(\sum_{j = 2}^{2k} \Exp Z_j) = o(\mu_a)$ (since $2x - 1 < x$), and disjoint pairs contribute $O_k(L^4/n)(\sum_{j = 2}^k \Exp Z_j)^2 = o(\mu_a)$ (since $4x - 3 < x$). Combined with $\Var_R N_a \sim \mu_a$ (from~\eqref{eq:pair-overlap}) and Cauchy--Schwarz, this proves $\Var_R(N_a - \nu_a) = o(\mu_a)$ and $\Var_R \nu_a \sim \mu_a$. For the expectation, terms with an overlap $\ge 2$ contribute $o(1)$ by~\eqref{eq:Zj-bound}, and all remaining terms match between $R$ and the independent menu within $1 + O_k(L^4/n)$, proving~\eqref{eq:pack-var}.
+\end{proof}
+
+% =====================================================================
+\section{Protected Reserve Switching and Completion}
+\label{sec:completion}
+% =====================================================================
+
+We now complete the proof of Theorem~\ref{thm:direct-clt}(a)--(b) by embedding an independent filler menu on the residual vertices directly inside the regular probability space.
+
+Set $s = a$ in saturation and $s = b$ in jamming, with filler size $\ell_{\mathrm{fil}} := s - 1$. Select deterministically a maximum $a$-matching (in saturation) or a maximizer defining $w^*$ (in jamming). The residual vertex pool has size $n - o_P(n)$ in saturation and at least $(1 - t - o_P(1))n$ in jamming by Proposition~\ref{prop:reg-transfer}. Pad it with fewer than $\ell_{\mathrm{fil}}$ dummy vertices to the next multiple $N$ of $\ell_{\mathrm{fil}}$, assigning pairs touching dummies independent edge bits of probability~$p$ (used only in filler tests). Choose a constant $y$ satisfying
+\[
+  A < y < x \quad \text{(saturation)}, \qquad
+  A < y < 1 - \gamma \quad \text{(jamming)}.
+\]
+Whp $N \ge c n$ and $\binom{N}{\ell_{\mathrm{fil}}}\pi_{\ell_{\mathrm{fil}}} \ge n^{1 + y}$. Restrict to such starting histories and set $\theta_{\mathrm{mark}} := n^{1 + y}/(\binom{N}{\ell_{\mathrm{fil}}}\pi_{\ell_{\mathrm{fil}}})$.
+
+\subsection{Red/blue exposure and top-source geometry}
+\label{sec:red-blue}
+
+Independently colour each edge of $R$ \emph{red} with probability $\rho := L^{-12}$ and \emph{blue} otherwise. Independently mark every real vertex pair as a \emph{reserve pair} with probability $\eta_{\mathrm{res}} := L^{-12}$. Reveal the reserve set, the entire family of real $s$-sets containing no blue edge (\emph{top hosts}), and the actual edge statuses inside every top host. This determines the winning packing (and detects every larger independent set). Pairs internal to any top host are \emph{frozen}.
+
+Set $z := 0$ in saturation and $z := x$ in jamming. Put $Y := \max(x, y) < 1$, choose $0 < \varepsilon < (1 - Y)/100$ small enough that $2(z + 2\varepsilon) < 1$, and fix an integer $h > 100/(1 - Y)$.
+
+\begin{lemma}[Top-source cover and auxiliary forbidden graph]
+\label{lem:top-sources}
+Whp the top hosts can be covered by vertex sets (\emph{top sources}) of size $s$ or $s + 1$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item distinct top sources meet in at most $4$ vertices, and at most $n^{z + \varepsilon}$ top sources contain any vertex;
+\item for every top source $H_{\mathrm{src}}$ and $w \notin H_{\mathrm{src}}$, fewer than $h$ other top sources contain $w$ and meet $H_{\mathrm{src}}$;
+\item no $K_{h, h}$ has its edges assignable to distinct containing top sources.
+\end{enumerate}
+Let $\calG_{\mathrm{aux}}$ join every pair inside each top source, and forbid fillers containing a reserve pair or two vertices at distance at most~$2$ in $\calG_{\mathrm{aux}}$. Then on the residual pool the forbidden graph has maximum degree $\Delta_{\mathrm{forb}} \le 2n\eta_{\mathrm{res}} + n^{2z + 2\varepsilon + o(1)} = O(n/L^{12})$ whp.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:dense-five}, the probability that $O(L^2)$ pairs have no blue edge is within $1 + O(L^4/n)$ of $(q + p\rho)^{\#\text{pairs}} = (1 + o(1))q^{\#\text{pairs}}$. By~\eqref{eq:pair-overlap} trimmed at both ends, the expected number of distinct top hosts meeting in $3$ to $s - 2$ vertices is at most $n^{2 + 2z - 3 + o(1)} + n^{1 + z - 2 + o(1)} = o(1)$. Hence overlap $s - 1$ (with equality) is an equivalence relation. A third host meeting two $(s - 1)$-overlapping hosts in $s - 1$ vertices must contain their common $(s - 1)$-core, costing at most $O(\mu_s s^2 n^2 q^{2(s - 1)}) \le n^{z - 1 + o(1)} = o(1)$; thus each class lies in $s + 1$ vertices whp, and distinct class unions (top sources) meet in at most $2 + 1 + 1 = 4$ vertices.
+
+A single top source containing $i \in \{0, 1, 2\}$ prescribed vertices has expectation at most $n^{1 + z - i + o(1)}$, and bounded collections with overlaps $\le 4$ factor up to polylogarithmic factors by Lemma~\ref{lem:dense-five}. A factorial moment of order $r > 4/\varepsilon$ gives the degree bound (failure $n^{1 - r\varepsilon + o(1)}$), while first moments bound violations of~(ii) and~(iii) by $n^{2 + z - h(1 - z) + o(1)}$ and $n^{2h - h^2(1 - z) + o(1)}$. Binomial tails on reserve pairs and the degree bound give $\Delta_{\mathrm{forb}} = O(n/L^{12})$.
+\end{proof}
+
+\subsection{Protected 2-switches in a history}
+\label{sec:protected-switch}
+
+Test allowed fillers sequentially in a fixed order, assigning each an independent mark of bias $\theta_{\mathrm{mark}}$ and observing only whether both the mark is~$1$ and the filler is independent. A successful filler becomes a \emph{success host} and all its internal pairs are frozen absent. Skips below reveal nothing. Prior failed tests are increasing conditions in graph edges, while the absence of further blue-free $s$-sets is increasing in blue edges.
+
+For distinct real vertices $u, v$, consider ordered distinct vertices $i, j \notin \{u, v\}$ such that $ui, vj, ij$ are all reserve pairs. The two patterns $(\text{absent}, \text{absent}, \text{red})$ and $(\text{red}, \text{red}, \text{absent})$ on $(ui, vj, ij)$ have counts within relative $O(L^{-6})$ of
+\begin{equation}\label{eq:FR-counts}
+  F_{\mathrm{sw}} := n^2 \eta_{\mathrm{res}}^3 q^2 p\rho, \qquad
+  R_{\mathrm{sw}} := n^2 \eta_{\mathrm{res}}^3 (p\rho)^2 q,
+\end{equation}
+simultaneously over all $(u, v)$ outside probability $\exp(-n^{\Omega(1)})$: this follows by Chernoff bounds on masked degrees and Hoeffding's inequality over $4^n$ cuts (combined with the regularity probability $e^{-O(nL)}$) giving cut error $O(n^{7/4})$. Excluding auxiliary pairs in any frozen or prescribed graph of maximum degree $n^{Y + 2\varepsilon}$ deletes at most $O(n^{1 + Y + 2\varepsilon})$ choices, preserving~\eqref{eq:FR-counts}. Stop the entire exposure if the conditional probability (given the current history) of the exceptional event of~\eqref{eq:FR-counts} ever exceeds $e^{-L^6}$; by the nonnegative martingale maximal inequality, the stopping probability is at most $e^{L^6 - n^{\Omega(1)}} = o(1)$, and this stop is predictable.
+
+Let $uv$ be a real pair not frozen or prescribed. Note that $uv$ may itself be a reserve pair (this occurs only for pairs of non-host top candidates $C$ below); because $i, j \notin \{u, v\}$, the auxiliary pairs $ui, vj, ij$ are always distinct from $uv$, no filler test inspects a reserve pair, and~\eqref{eq:FR-counts} is unaffected. In the forward protected switch, toggle blue $uv$ to absent while replacing red $ij$ by red $ui, vj$, preserving every vertex degree and changing only $uv$ outside the reserve (and only red edges inside the reserve). Every reverse switch avoiding frozen and prescribed pairs preserves the history, because adding blue cannot break a failure and no success host or frozen top pair is touched. The forward weight ratio on coloured graphs is $\rho/(1 - \rho)$, and private marks are unchanged.
+
+Measuring masses $m_0, m_B, m_R$ (absent, blue, red at $uv$) relative to the starting history before extra pair constraints, double counting and recolouring free red $uv$ to blue give
+\begin{equation}\label{eq:switch-masses}
+  m_0 \le \bigl(1 + O(L^{-6})\bigr)\frac{q}{p(1 - \rho)}\,m_B + e^{-L^5}, \qquad
+  m_R \le \frac{\rho}{1 - \rho}\,m_B,
+\end{equation}
+since $F_{\mathrm{sw}}\rho/[R_{\mathrm{sw}}(1 - \rho)] = q/[p(1 - \rho)]$ and $e^{-L^6} n^2/R_{\mathrm{sw}} \le e^{-L^5}$. Adding the two bounds yields $m_0 + m_R \le [(q + p\rho)/(p(1 - \rho)) + O(L^{-6})]m_B + e^{-L^5}$, so requiring absence or non-blue on a free pair reduces mass by factor at most $q + O(L^{-6})$ plus $O(e^{-L^5})$ (and likewise for dummy pairs by ordinary bit odds). Iterating over $j = O(L^2)$ free pairs gives conditional probability at most
+\begin{equation}\label{eq:iter-upper}
+  \bigl(1 + O(L^{-4})\bigr) q^j + e^{-L^4}.
+\end{equation}
+Requiring a previously failed filler's mark to equal~$1$ costs an additional factor at most $\theta_{\mathrm{mark}}$ given the graph, since its mark is either forced~$0$ or unconstrained.
+
+Now test a candidate allowed filler $B$ by exposing its free pairs sequentially as absent. In a forward switch deleting blue $uv \in \binom{B}{2}$, a history violation occurs if and only if $uv$ is the \emph{unique} blue pair of some non-host top candidate $C$ ($|C| = s$) or the \emph{unique} present edge of some previously failed filler $C$ ($|C| = \ell_{\mathrm{fil}}$) whose private mark is~$1$. Let $\Gamma$ be the union of complete pair sets of all top sources, all success hosts, and $B$ itself, and define
+\begin{equation}\label{eq:UB-def}
+  U_B := \sum_C \theta_C\, q^{|\binom{C}{2} \setminus \Gamma|},
+\end{equation}
+summing over earlier failed fillers ($\theta_C = \theta_{\mathrm{mark}}$) and non-host top candidates ($\theta_C = 1$) sharing a previously free pair of $B$. Neither type can lie inside a top source (by the $\calG_{\mathrm{aux}}$ distance prohibition on $B$), inside a success host (by freeness of $uv$), or inside $B$ ($C \ne B$ and $|C| \ge |B|$). Because $\Gamma \supseteq \binom{B}{2}$, when $j$ free pairs of $B$ have already been required absent (of mass $m$), those $j$ pairs are disjoint from $\binom{C}{2} \setminus \Gamma$ for every $C$. Applying~\eqref{eq:iter-upper} to the joint list (plus the mark factor $\theta_{\mathrm{mark}}$ for failed fillers) and summing over at most $e^{O(L^2)}$ candidates $C$ bounds the violating mass at step $j + 1$ by
+\begin{equation}\label{eq:viol-mass}
+  \bigl(1 + O(L^{-4})\bigr) q^j U_B + e^{-L^3}.
+\end{equation}
+Subtracting~\eqref{eq:viol-mass} from $m_B$ in the reversed first inequality of~\eqref{eq:switch-masses} and combining with $m_R \le \frac{\rho}{1 - \rho} m_B$ and $m = m_0 + m_B + m_R$ gives
+\[
+  m_0 \ge \bigl(q - O(L^{-6})\bigr) m - O\bigl(q^j U_B + e^{-L^3}\bigr).
+\]
+Whenever $U_B \le n^{-c'}$ for a fixed $c' > 0$, dividing by $q^{j + 1}$ and iterating across all free pairs of $B$ (at most $O(1)$ internal pairs of $B$ are already frozen, all absent) yields conditional success probability
+\begin{equation}\label{eq:PB-bounds}
+  \frac{1}{2}\theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}} \le P_B \le C_h \theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}}.
+\end{equation}
+
+\subsection{Controlling the covered pairs (\texorpdfstring{$U_B = n^{-\Omega(1)}$}{U\_B polynomially small})}
+\label{sec:peeling}
+
+Stop immediately if any of the following occurs: (1) a vertex lies in more than $n^{y + \varepsilon}$ success hosts; (2) for some top source or success host $H_{\mathrm{src}}$ and $w \notin H_{\mathrm{src}}$, at least $h$ success hosts contain $w$ and meet $H_{\mathrm{src}}$; (3) the edges of a $K_{h, h}$ are assignable to distinct success hosts. Skip $B$ if it meets some success host in at least $12$ vertices, meets at least $h$ success hosts in at least~$2$ vertices each, or some $w \notin B$ lies in at least $h$ success hosts meeting $B$. Thus at every unskipped test, at most $55h$ pairs of $B$ are already frozen.
+
+In the rest of this subsection, a \emph{source} is a top source, a success host, or $B$ itself. Thus every pair of $\Gamma$ lies in a source. Before adding $B$, two-colouring source types shows there is no rainbow $K_{K_{\mathrm{rbw}}, K_{\mathrm{rbw}}}$ (edges assigned to distinct sources) for $K_{\mathrm{rbw}} := h 2^{2h}$; after adding $B$ (which can carry at most one assigned edge), no rainbow $K_{2K_{\mathrm{rbw}}, 2K_{\mathrm{rbw}}}$ exists. Moreover, all sources have size $\ell_{\mathrm{fil}} + O(1)$, pairwise intersections are bounded, every vertex outside a source has $O_h(1)$ covered neighbours in it, and covered maximum degree is at most $n^{Y + \varepsilon + o(1)}$.
+
+\begin{lemma}[Polynomially small violation sum]
+\label{lem:UB-small}
+At every unskipped test $B$ before stopping, $U_B \le n^{-c'}$ for a fixed $c' > 0$.
+\end{lemma}
+
+\begin{proof}
+Treat each type in~\eqref{eq:UB-def} separately: put $u := |C| \in \{\ell_{\mathrm{fil}}, s\}$ and pool size $P_{\mathrm{pool}} \in \{N, n\}$, so $\theta_C \binom{P_{\mathrm{pool}}}{u}\pi_u \le n^{1 + Y + o(1)}$. Choose $0 < \delta < \varepsilon$ with $A[-\delta\ln\delta - (1 - \delta)\ln(1 - \delta)] < \varepsilon/2$, put $\delta_0 := \delta^2/4$, and pick a sufficiently small fixed $\zeta \in (0, 0.01)$ (after $K_{\mathrm{rbw}}$ and $\delta_0$).
+
+Repeatedly peel from $C$ its largest remaining intersection with any source while that intersection has size at least $\zeta \ell_{\mathrm{fil}}$, yielding $O_\zeta(1)$ pieces of sizes $m_1 \ge m_2 \ge \dots$ and a remainder of size $v$. Covered cross pairs between a piece and later vertices number $O_{h, \zeta}(\ell_{\mathrm{fil}})$ in total, because later vertices lie outside that piece's source.
+
+We claim the remainder has fewer than $\delta_0 \ell_{\mathrm{fil}}^2$ covered pairs. Otherwise, pad it to $\ell_{\mathrm{fil}} + 2$ positions, assign each covered pair a containing source, and draw $2r_{\mathrm{rbw}}$ uniform positions independently with $r_{\mathrm{rbw}} := 2 K_{\mathrm{rbw}}$. Two applications of Jensen's inequality give probability at least $\delta_0^{r_{\mathrm{rbw}}^2}$ that all $r_{\mathrm{rbw}}^2$ cross pairs are covered. Repeated positions cost $O(r_{\mathrm{rbw}}^2/\ell_{\mathrm{fil}})$, while two distinct cross edges sharing an assigned source cost $O(r_{\mathrm{rbw}}^4 \zeta)$ since each source has fewer than $\zeta\ell_{\mathrm{fil}}$ remaining vertices. Choosing $\zeta$ small yields a rainbow $K_{2K_{\mathrm{rbw}}, 2K_{\mathrm{rbw}}}$, a contradiction.
+
+Order the fewer than $\delta\ell_{\mathrm{fil}}$ remainder vertices of covered degree $> \delta\ell_{\mathrm{fil}}$ first; every subsequent vertex has backward covered degree at most $\delta\ell_{\mathrm{fil}}$. Summing vertex choices with weight $q^{-1}$ per covered backward edge costs at most $P_{\mathrm{pool}} + n^{Y + \varepsilon + 2\delta + o(1)} = (1 + n^{-\Omega(1)})P_{\mathrm{pool}}$ per unconstrained vertex (since $q^{-\delta\ell_{\mathrm{fil}}} = n^{2\delta + o(1)}$) and $n^{2\delta + o(1)}$ per vertex required in $B$, with ordering binomial loss $\max_{i \le \delta\ell_{\mathrm{fil}}}\binom{\ell_{\mathrm{fil}} + 2}{i} \le n^{\varepsilon + o(1)}$. Three cases exhaust $C$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item \emph{No peel ($v = u$).} Prescribe two positions in $B$ (sharing a free pair), costing $n^{-2 + 4\delta + \varepsilon + o(1)}$ relative to the unrestricted mean $n^{1 + Y + o(1)}$, polynomially small since $Y + 4\delta + \varepsilon < 1$.
+\item \emph{First piece size $m_1 \le (1 - \zeta)\ell_{\mathrm{fil}}$.} Choosing the $O_\zeta(1)$ sources, subsets, and the $O_{h, \zeta}(\ell_{\mathrm{fil}})$ covered cross pairs costs $n^{O_{h, \zeta}(1)}$. Including uncovered pairs (with $\ell_{\mathrm{fil}} = A_n L + O(\ln L)$), the log base $n$ is at most
+\[
+  v - \frac{u^2 - \sum_i m_i^2}{\ell_{\mathrm{fil}}} + O_{h, \zeta}(1) + o(\ell_{\mathrm{fil}})
+  = -\sum_i m_i\Bigl(1 - \frac{m_i}{\ell_{\mathrm{fil}}}\Bigr) + o(\ell_{\mathrm{fil}})
+  = -\Omega_\zeta(\ell_{\mathrm{fil}}),
+\]
+absorbing the $n^{O_{h, \zeta}(1)}$ cross-pair factor.
+\item \emph{Dominant source ($m_1 > (1 - \zeta)\ell_{\mathrm{fil}}$).} The dominant source $H'$ leaves $j := u - m_1 \ge 1$ outsiders (since $C$ lies in no source), each having at least $(1 - \zeta)\ell_{\mathrm{fil}} - O_h(1)$ uncovered pairs into the piece, and at least $r' := (2 - |H' \cap B|)_+$ outsiders must lie in $B$. Each such source contributes at most $n^{-j(1 - 2\zeta - o(1)) - r'}$ for $j \ge \max(1, r')$. For $r' = 0$, the possible dominant sources are $B$ itself and the fewer than $h$ success hosts meeting $B$ in at least two vertices, numbering $O_h(1)$ and giving $n^{-(1 - 2\zeta) + o(1)}$. For $r' = 1$ and $r' = 2$, source counts are at most $n^{Y + \varepsilon + o(1)}$ and $n^{1 + Y + \varepsilon + o(1)}$, giving $n^{Y + \varepsilon - 2 + 2\zeta + o(1)}$ and $n^{Y + \varepsilon - 3 + 4\zeta + o(1)}$.
+\end{enumerate}
+Every exponent is strictly negative, proving $U_B \le n^{-c'}$.
+\end{proof}
+
+\subsection{Embedding, restricted perfect matchings, and proof of Theorem~\ref{thm:direct-clt}(a)--(b)}
+\label{sec:embed-match}
+
+\begin{proof}[Proof of Theorem~\ref{thm:direct-clt}(a)--(b)]
+Retain each successful filler test with probability $\theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}}/(2 P_B) \in [0, 1]$ (valid by~\eqref{eq:PB-bounds}) using fresh randomness, outputting $0$ on failure, and output a fresh independent $\Ber(\theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}}/2)$ bit on skips or after stopping. These outputs are independent with bias $\theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}}/2$. By~\eqref{eq:PB-bounds}, any fixed list of $r$ successes before stopping costs at most $(C_h \theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}})^r$. Counting successes with $i \in \{0, 1, 2\}$ prescribed vertices ($n^{1 + y - i + o(1)}$), the three stop events have probabilities $n^{1 - r\varepsilon + o(1)}$, $n^{2 + Y + 2\varepsilon - h(1 - y) + o(1)}$, and $n^{2h - h^2(1 - y) + o(1)}$, all $o(1)$. For each allowed $B$, the three skip probabilities are at most $n^{1 + y - 12 + o(1)}$, $n^{-h(1 - y) + o(1)}$, and $n^{1 - h(1 - y) + o(1)}$; multiplying by the output mean $n^{1 + y}/2$ (as skips are predictable) shows that whp every positive output is a genuine independent filler.
+
+It remains to show that an independent sample of allowed $\ell_{\mathrm{fil}}$-sets on the $N$-vertex padded pool at bias $\theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}}/2$ contains a perfect $\ell_{\mathrm{fil}}$-matching whp. Put $m := N/\ell_{\mathrm{fil}}$ and $\tau := 2m\,\ell_{\mathrm{fil}}!\,(e/N)^{\ell_{\mathrm{fil}}}$. Consider the uniform distribution on perfect $\ell_{\mathrm{fil}}$-matchings avoiding the forbidden graph of maximum degree $\Delta_{\mathrm{forb}} = O(n/L^{12})$. In a uniform vertex permutation partitioned into $\ell_{\mathrm{fil}}$-blocks, at least half have $O(1 + \Delta_{\mathrm{forb}}\ell_{\mathrm{fil}})$ forbidden internal pairs; eliminating each by a valid swap outside $O(\ell_{\mathrm{fil}}(1 + \Delta_{\mathrm{forb}}))$ blocked vertices shows the valid fraction is at least $\exp(-O((1 + \Delta_{\mathrm{forb}}\ell_{\mathrm{fil}})L)) = \exp(-o(n/L))$. Dividing the unrestricted bound $(m)_i(\ell_{\mathrm{fil}}!)^i/(N)_{i\ell_{\mathrm{fil}}} \le [m\,\ell_{\mathrm{fil}}!\,(e/N)^{\ell_{\mathrm{fil}}}]^i$ by this fraction gives containment probability at most $\tau^i$ for all $i \ge m/2$. For $i < m/2$, exposing prescribed blocks sequentially via valid swaps shows each block in any position costs at most $(1 + o(1))\ell_{\mathrm{fil}}!/(N')_{\ell_{\mathrm{fil}}}$ ($N' \ge N/2$), again giving at most $\tau^i$.
+
+Now apply fragment sampling using only these containment bounds. For a distribution on sets of size $\le r$ with containment bounds $(2\tau)^i$, draw an independent sample $W$ of bias $u := 2^{16}\tau$. For random $S'$, keep a support member $T' \subseteq S' \cup W$ with $|T' \setminus W| \le \lfloor r/2\rfloor$ and discard mass on failure. With likelihood $B_{\mathrm{lik}}(Z) := \sum_{S' \subseteq Z} \Prob(S') u^{-|S'|}$ for $Z = S' \cup W$ and posterior large-intersection probability $h(Z)$, Cauchy--Schwarz bounds the expected discarded fraction by
+\[
+  (\Exp_W[B_{\mathrm{lik}}^2 h])^{1/2}
+  \le \biggl(\sum_{i > r/2} \binom{r}{i}\Bigl(\frac{2\tau}{u}\Bigr)^i\biggr)^{1/2}
+  \le \Bigl(\frac{\sqrt{2}}{8}\Bigr)^r.
+\]
+Halving rank repeatedly with fresh samples loses total mass $\sum_{r \ge 1}(\sqrt{2}/8)^r < 1/4$, so with probability at least $1/2$ a support member lies in the union; repeating $\lceil 10 L\rceil$ times gives whp success at total bias $O(\tau L^2)$. Since $\binom{N}{\ell_{\mathrm{fil}}}\tau \le 2m e^{\ell_{\mathrm{fil}}} = n^{1 + A + o(1)} \ll n^{1 + y} = \binom{N}{\ell_{\mathrm{fil}}}\theta_{\mathrm{mark}}\pi_{\ell_{\mathrm{fil}}}$, this fits strictly inside the embedded output bias.
+
+Deleting the $< \ell_{\mathrm{fil}}$ dummy vertices (which cannot fill a colour class) leaves a valid proper colouring of $R$ with $\lceil(n - w)/\ell_{\mathrm{fil}}\rceil$ classes, where $w = \nu_a$ (saturation) or $w = w^*$ (jamming). Conversely, on $\{\alpha(R) \le a\}$, retaining classes of size $> \ell_{\mathrm{fil}}$ gives total excess at most $w$, forcing $\chi(R) \ge \lceil(n - w)/\ell_{\mathrm{fil}}\rceil$. Combining these exact identities with Proposition~\ref{prop:reg-transfer}, $w^* - \nu_b = o_P(s_n)$, and $\ell_{\mathrm{fil}} = o(s_n)$ proves Theorem~\ref{thm:direct-clt}(a)--(b).
+\end{proof}
+
+% =====================================================================
+\section{Quantitative Sublinear Sandwich, Window, and Sharp Centre}
+\label{sec:sublinear}
+% =====================================================================
+
+This section proves Theorem~\ref{thm:sublinear}. Fix $\xi \in (0, 1)$ and let $n^\xi \le d = o(n)$ (or $d/(n - 1) \to p_* \in (0, 1)$ for parts~(a)--(b)).
+
+\subsection{Constant-length alternating walks and the edge-order embedding}
+\label{sec:sub-embed}
+
+Expose either $R = G_{n,d}$ or its complement $\overline{R}$ in uniform edge order. Let $M_{\mathrm{tot}}$ be its edge count, $N_0 := \binom{n}{2}$, $H_t$ the first $t$ edges, \emph{blue} the remaining $M_{\mathrm{tot}} - t$ edges of that graph, and \emph{red} the $N_0 - M_{\mathrm{tot}}$ edges of the other graph. Put $k := 2(M_{\mathrm{tot}} - t)/n$ and $r := 2(N_0 - M_{\mathrm{tot}})/n$. Conditional on $H_t$, the split of free pairs into blue and red is uniform subject to the residual degrees.
+
+\begin{lemma}[Conditional blue edge probability]
+\label{lem:sub-blue}
+Whp simultaneously over all prefixes with $k \ge d^{1/3}$, every free pair $e$ has conditional blue probability
+\begin{equation}\label{eq:sub-blue}
+  P_e = \frac{k}{k + r}\bigl(1 + O(\sqrt{L/k})\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+One of the two full graphs ($R$ or $\overline{R}$), normalized by its degree, lies within $O(n^{-3/20})$ of $P_0 = \mathbf{J}/n$ in operator norm with superpolynomial accuracy: for $d \le n^{3/4}$ this holds deterministically for $\overline{R}$ (the removed matrix has norm $d$), and for $d > n^{3/4}$ it follows from the $1/4$-net Hoeffding bound and the elementary degree-balancing regularity lower bound $e^{-O(nL)}$ of Lemma~\ref{lem:five-step}.
+
+Fix a large tail exponent $\kappa_{\mathrm{tail}} > 10 m_0 + 100$ (with $m_0$ below; note $\kappa_{\mathrm{tail}}/2 > 2$, permitting a union bound over all $O(n^2)$ prefixes). Conditional on the full graph, hypergeometric tails give all blue degrees equal to $k + O(\sqrt{kL})$ outside probability $n^{-\kappa_{\mathrm{tail}}}$. For the normalized blue adjacency matrix, sampling edges independently at fraction $k/(2M_{\mathrm{tot}}/n)$ and taking the $2h$-th trace moment ($h = \lceil L^2\rceil$) as in Lemma~\ref{lem:masked-paths}, then conditioning on the exact edge count (probability $\ge 1/(M_{\mathrm{tot}} + 1)$), shows that the normalized blue matrix differs from the normalized full ordered graph by $O(L^2/\sqrt{k})$ with superpolynomial accuracy. Thus between the normalized blue and red matrices (divided by $k$ and $r$), one lies within $n^{-\xi/9}$ of $P_0$ and the other has norm $1 + O(\sqrt{L/k})$ by row sums.
+
+Set $a_0 := \lceil 200/\xi\rceil$ and $m_0 := 4a_0 + 1$ (a \emph{constant} depending only on $\xi$). Evolving a unit point mass along any alternating product of length in $[a_0, m_0]$, the total mass stays $1 + O(\sqrt{L/k})$ and the mean-zero component contracts by at least $n^{\xi/10}$ every two steps (with leakage $O(\sqrt{L/(kn)})$), so after $\lfloor a_0/2\rfloor$ steps its norm is $O(n^{-3} + \sqrt{L/(kn)})$. Taking inner products shows every entry of such a product is $(1 + O(\sqrt{L/k}))/n$. Splitting non-simple walks of length $m_0$ at a repeated vertex into prefix, loop, and suffix (one of length $\ge a_0$) bounds collisions by relative $O(1/\min(k, r))$.
+
+Reversing colours on a simple alternating $m_0$-path together with a free base pair $e$ (starting and ending opposite to $e$) is a prefix-preserving involution. By Markov's inequality and a union bound over all $O(n^2)$ prefixes (using $\kappa_{\mathrm{tail}}/2 > 2$), whp every prefix has conditional failure probability at most $n^{-\kappa_{\mathrm{tail}}/2} \ll n^{-m_0 - 10}$. Double counting gives
+\[
+  P_e\, r(1 + O(E)) = (1 - P_e)\, k(1 + O(E)) + O(n^{-10}), \qquad
+  E := \sqrt{L/k} + \frac{1}{\min(k, r)},
+\]
+after cancelling the common nominal factor $r^{(m_0 - 1)/2} k^{(m_0 - 1)/2}/n$. Solving yields relative error $O(r E/(r + k)) + O(n^{-9}) = O(\sqrt{L/k})$ on $k/(r + k)$ (even when $r < \sqrt{k}$, since $r/[(r + k)\min(k, r)] \le 1/k$), proving~\eqref{eq:sub-blue}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sublinear}(a)]
+At each good prefix $H_t$,~\eqref{eq:sub-blue} shows the next-edge law dominates a uniform free draw with weight $1 - C\sqrt{L/k}$. Toss independent coins of those weights; on heads, draw iid uniform pairs from $\binom{[n]}{2}$ until hitting a free pair (skips lie in $H_t$), and on tails use the residual kernel. Every pair consumed from the iid stream belongs to the final graph on successful histories. Up to the cutoff $T$ (first $k < d^{1/3}$), variance and integral comparison (mesh $2/n$) show the number $j$ of iid pairs read is whp at least
+\[
+  N_0 \ln\frac{N_0}{N_0 - T}
+  - O\biggl(\sum_{t < T} \frac{N_0}{N_0 - t}\sqrt{\frac{L}{k}}
+  + L\sqrt{\sum_{t < T}\Bigl(\frac{N_0}{N_0 - t}\Bigr)^2} + \frac{N_0}{N_0 - T}\biggr).
+\]
+The first error sum is $O(n\sqrt{dL})$ when ordering $R$ ($r = \Theta(n)$) and $O(n^2\sqrt{L/d})$ when ordering $\overline{R}$ ($r = d$), and the remaining terms fit inside it. By nonpositive occupancy covariances, the number of distinct pairs among the first $j$ deterministic draws is $N_0(1 - (1 - 1/N_0)^j) - O(nL)$ whp; in the complement ordering the draw loss is multiplied by $(N_0 - T)/N_0 = O(d/n)$, again giving at least $M_{\mathrm{tot}} - O(n\sqrt{dL})$ distinct uniformly ordered pairs (absorbing the $O(n d^{1/3})$ cutoff loss). Taking a fresh binomial count of mean $M_{\mathrm{tot}} - C' n\sqrt{dL}$ embeds $G(n, p(1 - C\sqrt{L/d})) \subseteq R$ whp, and complementing the $\overline{R}$ embedding embeds $R \subseteq G(n, p(1 + C\sqrt{L/d}))$ whp.
+\end{proof}
+
+\subsection{Colour repair, group variance, and sharp sublinear centre}
+\label{sec:sub-window-centre}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sublinear}(b)]
+Couple $G^- \subseteq G(n, p) \subseteq G^+$ monotonically. Whp $\alpha(G^-) = O(nL/d)$ by the first moment. Fixing an optimal colouring of $G^-$, each monochromatic missing pair is added in $G^+$ with probability $O(p\sqrt{L/d})$, creating at most $U := C n L^{3/2}/\sqrt{d}$ conflict vertices whp. Moreover, whp every $u$-vertex subset of $G^+$ induces average degree at most $C_0(pu + L)$ (union bound over $\le n^u$ sets).
+
+While at least $U/L$ conflict vertices remain, greedily extract an independent set by repeatedly taking a minimum-degree vertex and deleting it and its neighbours. For sublinear $d$, as long as remaining size $v \ge L/p$, each step removes at most $C_1 p v$ vertices ($C_1 = 2C_0 + 1$), yielding at least $c L/p$ vertices per independent set since $\ln((U/L)/(L/p)) \ge (\xi/3)L$. Repeating uses $O(U/(L/p)) = O(\sqrt{dL})$ colours, and greedy reverse-degeneracy colouring of the final $U/L$ vertices uses $O(p U/L + L) = O(\sqrt{dL})$ colours. (For linear $d/(n - 1) \to p_*$, induced average degree on $v \ge C_2 L$ vertices is at most $(1 + p_*)v/2$, giving $\Omega(L)$ vertices per colour and $O(\sqrt{nL})$ total.) Thus $\chi(G^+) - \chi(G^-) = O(\sqrt{dL})$ whp.
+
+For concentration of $\chi(G(n, p))$, partition $[n]$ into $O(d)$ groups of size $m \le \lceil n/d\rceil$ (so $mp \le 3$), assigning each edge to its earlier group. Resampling one group changes $\chi$ by at most the larger of the two chromatic numbers on that group alone. On $m$ vertices, the probability of an induced subgraph of minimum degree at least $j$ is at most $\sum_{u = j + 1}^m (em/u)^u (3eu/(jm))^{ju/2} \le 2^{-j}$ for large $j$, so each group chromatic number has uniformly bounded second moment. Efron--Stein variance tensorization gives $\Var\chi(G(n, p)) = O(d)$, so Chebyshev's inequality places $\chi(G(n, p))$ whp in a deterministic $O(\sqrt{dL})$ interval. Monotonicity and part~(a) place $\chi(R)$ in the same $O(\sqrt{dL})$ interval whp.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sublinear}(c)]
+Let $K$ solve $K\ln K = n\lambda/2$ (so $\ln K = \ln(n\lambda) - \ln\ln(n\lambda) - \ln 2 + o(1)$) and put $\delta := \sqrt{\lambda} + L^{-1/3} = o(1)$. For the lower bound in $G(n, p)$, $k = \lfloor n\lambda/[2(\ln K + 2\delta)]\rfloor$ has first moment at most $k^n \exp[-\lambda(n^2/k - n)/2] = o(1)$ since $\ln k - \ln K - 2\delta + \lambda/2 < 0$.
+
+For the upper bound, set $k := \lceil n\lambda/[2(\ln K - 2\delta)]\rceil$ and $h := \lceil n/k\rceil$, so $h \gg L$, $\ln k = \Theta(L)$, and $\lambda h/2 \le \ln k - \delta$. Counting ordered balanced $k$-colourings of a fixed size profile, the second-moment ratio is $\Exp[\exp(\lambda \sum_{i, j}\binom{m_{ij}}{2})]$ over two independent uniform partitions. Cells with $m_{ij} < s_0 := \max(2, \lceil h/L^{12}\rceil)$ contribute at most $\exp(O(n/L^{11}))$ in total. Expanding the remaining factors as $1$ plus excess and counting distinct occupied cells using $(n)_m \ge (n/e)^m$ bounds the log second-moment ratio by
+\[
+  O(n/L^{11}) + k^2 \sum_{s = s_0}^h B_s, \qquad
+  B_s := \binom{h}{s}(h)_s\Bigl(\frac{e}{n}\Bigr)^s e^{\lambda\binom{s}{2}}.
+\]
+For $s \le h/2$, $B_s \le [C L^{12} k^{-1 + s/h}]^s$, giving $k^2 \sum_{s \le h/10} B_s \le k^{0.2 + o(1)}$ and negligible contribution on $(h/10, h/2]$. For $s > h/2$, putting $u := h - s$, Stirling's formula gives
+\[
+  \ln B_s \le -\frac{\delta s^2}{h} - \frac{s u}{h}\ln k + 2u\ln\Bigl(\frac{eh}{u}\Bigr) + O(\ln h + 1).
+\]
+Maximizing $2u\ln(eh/u) - (u/2)\ln k$ over $u \ge 0$ yields $O(h k^{-1/4}) \ll \delta h/4$, so $s > h/2$ is also negligible (as $\delta h \gg L$). By Cauchy--Schwarz, $\Prob(\chi(G(n, p)) \le k) \ge \exp(-O(n/L^{11}))$. The minimum number of vertex deletions to $k$-colourability changes by at most~$1$ when altering all forward edges of one vertex; bounded differences applied to its zero event and upper tail gives $O(n/L^5)$ deletions whp. Recolouring them via the induced average degree bound costs $O(d/L^5 + L) = o(d/L^2)$ colours, and part~(b) transfers~\eqref{eq:sublinear-centre} to $R$.
+\end{proof}
+
+% =====================================================================
+\section{Verification, Lean~4 Core Formalization, and Declarations}
+\label{sec:verify}
+% =====================================================================
+
+\subsection{Companion Lean~4.37.0 core formalization (\texttt{ChiGnd})}
+
+The directory \texttt{lean/} provides a standalone Lean~4.37.0 and Mathlib formalization (\texttt{ChiGnd}) spanning $6$ \texttt{module}-headed files and $4{,}550$ lines, with $149$ proved declarations ($87$ theorems and $62$ lemmas) and $78$ audited theorems checked via \texttt{\#check} and \texttt{\#print axioms} in \texttt{Audit.lean} with zero errors, zero warnings, zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and strictly standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Its four core modules cover:
+\begin{itemize}[nosep]
+\item \texttt{ChiGnd.MasterCoupling} ($1{,}512$ lines, $26$ audited theorems): finite probability spaces, Cauchy--Schwarz and Minkowski bounds, standard-deviation stability $|\sd(X) - \sd(Y)| \le \|X - Y\|_2$, conditional variance contraction, discrete Kantorovich--Rubinstein duality ($W_1 = \sum|\Delta\mathrm{CDF}|$) and attainment, integer $\dtv \le W_1$, sparse-certificate $A_1$ and $A_2$ mixed-difference bounds, $M$-step switching kernel density induction, exact per-pair and product unmasking identities, and the six-pair deletion-before-addition telescope gap $u - v \in \{1, 2, 3\}$.
+\item \texttt{ChiGnd.FractionalLP} ($1{,}474$ lines, $18$ audited theorems): fractional chromatic weak LP duality ($\alpha\chif \ge n$ and $\omega \le \chif$), edge monotonicity, constructive hereditary exact-cover trimming, basic-solution LP certificate load and mixed-difference stability ($A_2(\varphi \circ \chif^{(b)}) \le 5b^3$), and exact kernel-checked values for $C_5$, $K_4$, and $C_4$.
+\item \texttt{ChiGnd.ProtectedSwitching} ($654$ lines, $15$ audited theorems): exact involution, degree preservation, and simplicity for protected $2$-switches, alternating $6$-cycles, and unit degree transfers; protected-switch ratio cancellation and mass contraction; sublinear alternating-odds relative error and two-sided binomial-sandwich algebra $p(1 \pm 3C_0\sqrt{L/d})$; fixed-ratio even-degree parity and rounding identities; mask-edge variance algebra; and deterministic ceiling colouring lower bounds.
+\item \texttt{ChiGnd.Transfers} ($692$ lines, $19$ audited theorems): quantitative Kolmogorov-via-$W_1$ smoothing ($2\sqrt{L_\Phi W}$) and full standardized CLT transfer, interval concentration and anti-concentration transfers, exact exponent margins, integer total-variation event transfers, and monotone sandwich transfers for $\ch(R) - \chi(R)$, $\chiDP(R) \le (200 + \varepsilon)\chi(R)$, and sublinear concentration windows.
+\end{itemize}
+This Lean library is a partial formalization: the asymptotic random-graph concentration estimates (trace-moment and spectral concentration, dense degree-sequence enumeration of Liebenau--Wormald and McKay, cited Erd\H{o}s--R\'enyi limit laws, peeling and fragment sampling, and asymptotic sublinear colour repair) rest on the mathematical arguments in Sections~\ref{sec:interp}--\ref{sec:sublinear} and Appendix~\ref{app:jammed}.
+
+\subsection{Deterministic Python finite verifier and declarations}
+
+The zero-dependency Python~3 standard-library script \texttt{scripts/verify\_chi\_gnd.py} (invoked via \texttt{./verify\_all.sh --python-only}) runs ten deterministic finite checks testing exact rational identities, small-graph enumerations, LP certificate inequalities, exponent margins, and high-precision evaluations. Table~\ref{tab:verify} summarizes all ten checks.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}rlX@{}}
+\toprule
+\# & Check in \texttt{scripts/verify\_chi\_gnd.py} & Exact scope verified \\
+\midrule
+1 & Regular/slice moments, 6-cycles, $W_1$ duality & $n = 6$, $d \in \{2, 3\}$; eq.~\eqref{eq:exact-mask-var} and $W_1 = \sum|\Delta\mathrm{CDF}| = \sup_{1\text{-Lip}}$ \\
+2 & Two-certificate support \& mask derivative & All $n = 5$ graphs, caps $2, 3, 5$ (69,120 pairs); $\frac{d}{dt}\Exp\chi^2 = -70975/78732$ \\
+3 & Six-pair telescope, unmasking, pushforward & 522 deletion-first steps ($u - v \in \{1, 2, 3\}$), negative control, $n = 6$ kernel \\
+4 & Basic-solution LP certificate for $\chif$ & Exact rational simplex on $n = 4, 5$ (1,062 pairs), verifying~\eqref{eq:lp-bounds} \\
+5 & Log-score mixed diffs, pivot splits, chord & All $n = 5$ graphs (11,520 diffs, 5,120 splits) and 3,000 chord tests \\
+6 & Phase $x_c$, 100-digit wrap table, McKay DP & $x_c \approx 0.029054392$, $r \in \{20, 40, 80\}$ wrap ratios, exact clique-avoidance DP \\
+7 & 5-paths, degree transfers, exact rounding & $n = 6$ (49,152 paths, 30,720 transfer targets), 720 bounded-gap steps \\
+8 & Protected switches \& marked restoration & 61,440 coloured 4-reg.\ states (25 fibres) and 3-reg.\ marked restoration \\
+9 & Ceiling implications, mixed menus, M\"obius & $n = 6$ ceilings ([4,630, 23,597]), $n = 5$ mixed-menu derivatives \& M\"obius \\
+10 & Balanced moments, fragments, 56 margins & 4,960 restricted partitions, posterior identity, 1,386 phase-grid checks \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of finite checks executed by \texttt{scripts/verify\_chi\_gnd.py} (Python 3.9+ stdlib only).}
+\label{tab:verify}
+\end{table}
+
+\paragraph{Authorship, AI assistance, and peer-review status.}
+The author set the mathematical objectives and directed the research. AI systems contributed substantially to proof exploration, exposition, Lean~4 formalization, and construction of the verification scripts. Every theorem in \texttt{lean/} is checked by the Lean~4.37.0 kernel using only standard axioms; the author has not checked every line of every written proof in this manuscript by hand, and the manuscript has not undergone external human peer review. Corrections and comments are welcome at \texttt{james.kurz@gmail.com}.
+
+\paragraph{Licensing.}
+This manuscript and its accompanying documentation are released under the Creative Commons Attribution 4.0 International (CC BY 4.0) license. The Lean~4 formalization, verification scripts, and workflow files are released under the MIT License.
+
+% =====================================================================
+\appendix
+\section{Independent Matching Projection in the Jammed Phase}
+\label{app:jammed}
+% =====================================================================
+
+This appendix provides the self-contained proof of~\eqref{eq:ind-proj} in the jammed independent menu, using the jammed parameters $s = b$, $\mu = \mu_b$, $S_{\mathrm{lbl}} = \binom{n}{b}$, $\pi = \pi_b$, $Q_j$, $M_j$, $J_*$, $g = \gamma L$, $s_n = J_*/(g\sqrt{\mu})$, and $\Lambda := J_*/\mu$ of Section~\ref{sec:packing}. Let $V = V(\mathcal{X})$ be the maximum matching size in an independent $b$-menu $\mathcal{X}$ of bias $\pi$. A \emph{residue} is the uncovered vertex set of a matching. All $o(1)$ exponents accommodate $A_n \to A$ and $\ln\mu_a/L \to x$ since $\pi, M_j, J_*, Q_j$ use the actual finite parameters.
+
+\subsection{Independent-menu geometry}
+\label{app:geom}
+
+All estimates below hold for menu biases $\pi(1 + O(L^{10}/J_*))$ with the same reference $J_*$. Put $D_0 := n^{1 - c}$ and $R_{\mathrm{pad}} := \lceil n^{1 - \eta_{\mathrm{pad}}}\rceil$ for small constants $c > 0$ and $0 < \eta_{\mathrm{pad}} \ll c$. Call any present matching of size in $J_* \pm 2D_0$ a \emph{candidate}.
+
+\begin{lemma}[Location, far/close dichotomy, and exterior pad]
+\label{lem:app-geom}
+Outside probability $\exp(-n^{\Omega(1)})$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $|V - J_*| \le D_0$, and every candidate of size $j$ satisfies $Q_j = (1 + O(n^{-c/2}))Q_{J_*}$, where $Q_{J_*} = n^{-K(t) + o(1)}$.
+\item Any two candidates either share at most $R_{\mathrm{pad}}$ labels (\emph{far}) or differ by at most $R_{\mathrm{pad}}$ labels in each direction (\emph{close}). Closeness is an equivalence relation, and for each fixed $r$, any $r$ pairwise far candidates with residues $P_1, \dots, P_r$ satisfy
+\begin{equation}\label{eq:app-res-inter}
+  \frac{(|\bigcap_{i = 1}^r P_i|)_b}{(n)_b} = \bigl(1 + O_r(n^{-\eta_{\mathrm{pad}}/5})\bigr)\prod_{i = 1}^r Q_{j_i}.
+\end{equation}
+The same holds across two menus with independent coordinate pairs and arbitrary within-coordinate coupling at the stated marginals.
+\item Every candidate $\calM$ has a \emph{pad} $D_{\calM} \subset \calM$ of at most $5 R_{\mathrm{pad}}$ blocks such that, writing $\calM \setminus D_{\calM}$ for its \emph{exterior}, any $v \le R_{\mathrm{pad}}$ distinct present labels outside $\calM$ meeting the exterior touch more than $2v$ distinct exterior blocks in total. In particular, any close matching $\calM'$ of size at least $V - z$ misses at most $2z$ exterior blocks of $\calM$, and every optimum in a close class contains the entire exterior of its representative.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Because $M_{j + 1}/M_j = \mu Q_j/(j + 1) = n^{-\gamma + o(1)}$ near $J_*$, we have $\ln M_{J_*} = O(L)$, all candidate log means are $O(D_0 L)$, and $M_{\lceil J_* + D_0\rceil} \le \exp(-\Omega(D_0 L))$, giving the upper tail. For the lower tail, the second-moment ratio of $J_*$-matchings is at most $\sum_{i = 0}^{J_*} \binom{J_*}{i}^2/M_i$. Write $T_i := \binom{j_1}{i}\binom{j_2}{i}/M_i$. For small $i \le c_1 n/b$, $T_i \le (n^{1 - x/2})^i/i!$; in the middle $\ln M_i = \Omega(n)$ beats the $O(n/L)$ binomial logs; near $t$ with $h = J_* - i$, successive ratios $\le n^{-\gamma/2}$ give $\exp(O(L^{10} + L))(e J_*/h)^{2h} n^{-\gamma h/2}$, whose log is $O(n^{1 - \gamma/4} + L^{10})$. Thus $\Prob(V \ge J_*) \ge \exp(-n^{1 - c_2})$ by Cauchy--Schwarz. Grouping bits by least vertex (each group shifts $V$ by at most~$1$) and applying bounded differences gives $\Exp V \ge J_* - O(n^{1 - c_2/2})$ and the lower tail for $c < c_2/3$.
+
+(2) For two menus, the expected number of pairs with $i$ common labels is at most $M_{j_1} M_{j_2} T_i$. Choosing $\eta_{\mathrm{pad}} < \min(c, x, \gamma)/100$, the bounds on $T_i$ suppress $R_{\mathrm{pad}} < i < \max(j_1, j_2) - R_{\mathrm{pad}}$, proving the dichotomy and transitivity. For~\eqref{eq:app-res-inter}, delete repeated labels across an $r$-tuple (at most $(r - 1)R_{\mathrm{pad}}$ per matching); the shortened matchings are label-disjoint, so their independent uniform residues satisfy hypergeometric concentration within $O_r(n^{1 - \eta_{\mathrm{pad}}/4})$ outside $\exp(-\Omega_r(n^{1 - \eta_{\mathrm{pad}}/2}))$, beating the $\exp(O_r(R_{\mathrm{pad}} L))$ product of means. Restoring deleted vertices changes intersections by $O_r(b R_{\mathrm{pad}})$, proving~\eqref{eq:app-res-inter}.
+
+(3) Iteratively add any violating family's at most $2v$ touched exterior blocks to the pad. If the total number of charged labels ever reaches $R_{\mathrm{pad}}$, some $u \in [R_{\mathrm{pad}}, 2R_{\mathrm{pad}}]$ labels outside $\calM$ avoid all but at most $5 R_{\mathrm{pad}}$ old blocks, with expected count bounded by summing $M_j \binom{j}{5 R_{\mathrm{pad}}}(\mu' Q_{j - 5 R_{\mathrm{pad}}})^u/u!$, whose log is at most $O(D_0 L) + (5\eta_{\mathrm{pad}} + o(1))R_{\mathrm{pad}} L - (\gamma - \eta_{\mathrm{pad}} + o(1))u L < -\Omega(R_{\mathrm{pad}} L)$. If a close $\calM'$ misses $r'$ exterior blocks and uses $v$ new labels hitting them, then $2v \le r'$ and its part avoiding the exterior coexists with the entire exterior, forcing $|\calM'| \le V - r' + v \le V - r'/2$.
+\end{proof}
+
+\subsection{Random-thinning slope}
+\label{app:thin}
+
+Set $H_{\mathrm{th}} := L^7$, and form $\mathcal{X}^-$ by deleting each present label of $\mathcal{X}$ independently with probability $H_{\mathrm{th}}/J_*$. We prove
+\begin{equation}\label{eq:app-slope}
+  \frac{V(\mathcal{X}) - V(\mathcal{X}^-)}{H_{\mathrm{th}}/g} \longrightarrow 1 \qquad \text{in } L^2.
+\end{equation}
+All limits below are taken with $\delta \in (0, 1/4)$ fixed first, then $n \to \infty$, and finally $\delta \downarrow 0$. Write $J_0 := J_*$. Given $\mathcal{X}$ of bias $u$, a \emph{reverse batch} of parameter $h_{\mathrm{b}}$ adds each absent label with probability $u(h_{\mathrm{b}}/J_0)/[(1 - h_{\mathrm{b}}/J_0)(1 - u)]$, so $\mathcal{X}$ is an independent thinning of the richer menu.
+
+\emph{Upper bound on loss.} Fix $\delta \in (0, 1/4)$ and put $h_{\mathrm{b}} := H_{\mathrm{th}}/[(1 - \delta)g]$. Draw the richer menu and a deterministic optimum, and project it to $\mathcal{X}$ by dropping its $k$ new labels. By reverse thinning, $k = h_{\mathrm{b}} + O(h_{\mathrm{b}}^{2/3})$ outside probability $\exp(-\Omega(h_{\mathrm{b}}^{1/3}))$, so retained projections (in the candidate band) carry mass $\ge 1/2$ given $\mathcal{X}$ outside probability $o(L^{-r})$ for every fixed $r$, and each has size $\ge V(\mathcal{X}) - k$.
+
+On good $\mathcal{X}$, this subprobability gives every close class mass at most $\exp(-(1 - o(1)) g h_{\mathrm{b}})$. Indeed, fix a representative and its exterior before drawing new labels. By Lemma~\ref{lem:app-geom}(3), the $k$ added labels can touch at most $2k$ distinct exterior blocks. Writing $v$ for vertices outside that exterior (so $(v)_b/(n)_b = (1 + o(1))Q_{J_0}$) and discounting each newly hit exterior block by $z_{\mathrm{disc}} := L^{-3}$ once, each step has weighted probability relative to $(v)_b/(n)_b$ at most $\exp((2k + J' z_{\mathrm{disc}})\sum_{i = 1}^b \binom{b}{i}(b)_i/(v - b + 1)^i) = 1 + o(1)$. Over $k$ steps the per-step $1 + o(1)$ factors accumulate to $\exp(o(k))$, which is harmless against $g k = \gamma L k$. Undoing discounts ($z_{\mathrm{disc}}^{-2k}$), dividing by $k!$, and multiplying by the reverse probability gives at most
+\[
+  z_{\mathrm{disc}}^{-2k}\frac{[(1 + o(1))h_{\mathrm{b}}\mu Q_{J_0}/J_0]^k}{k!} = \exp\bigl(-(1 - o(1)) g h_{\mathrm{b}}\bigr).
+\]
+Now thin $\mathcal{X}$ independently by $H_{\mathrm{th}}/J_0$. Each retained projection survives with probability $(1 + O(n^{-c/2}))e^{-H_{\mathrm{th}}}$, far pairs survive with relative error $o(1)$ against $e^{-2 H_{\mathrm{th}}}$, and close pairs cost at most $(1 + o(1))e^{H_{\mathrm{th}}}$ times the close-class mass $\exp(-(1 - o(1))g h_{\mathrm{b}}) = \exp(-(1 - o(1))H_{\mathrm{th}}/(1 - \delta)) \ll e^{-H_{\mathrm{th}}}$. Chebyshev's inequality guarantees a surviving projection outside $o(L^{-r})$, bounding the loss by $(1 + o(1))h_{\mathrm{b}}$. Comparing to deletions from a fixed optimum bounds the normalized fourth moment by $O(g^4)$, controlling the upper $L^2$ tail.
+
+\emph{Lower bound on loss.} Suppose with probability bounded below the loss is at most $z_0 := (1 - \delta)H_{\mathrm{th}}/g$. On a set of good $\mathcal{X}$ of probability bounded below, a deterministic surviving optimum gives a subprobability of mass $\ge a_0 > 0$ on candidates of $\mathcal{X}$ assigning every close class mass at most $\exp(-(1 - o(1))H_{\mathrm{th}})$ (since at most $2z_0$ exterior blocks can be deleted). Independently add a smaller reverse batch $h' := H_{\mathrm{th}}/L^2$ (expected gain $O(h')$). Set $k := \lfloor(1 - \delta/2)H_{\mathrm{th}}/g\rfloor$ and $m := \lfloor h'\mu/(3 J_0 k)\rfloor = n^{x + o(1)}$. Conditional on typical $\mathcal{X}$, $k$ groups of $m$ iid uniform labels embed inside the batch up to $o(1)$ TV and are pairwise vertex-disjoint whp (as $2x < 1$). Counting extensions $C_{\calM}$ picking one fitting label per group for each surviving $\calM$, the normalized pair expectation is $(1 + (U_{\calM, \calN} - 1)/m)^k$ where $U_{\calM, \calN} := (|P_{\calM} \cap P_{\calN}|)_b/[(n)_b Q_{|\calM|} Q_{|\calN|}]$, which is $1 + o(1)$ for far pairs by~\eqref{eq:app-res-inter} and at most $\exp((1 + o(1))g k)$ for close pairs. Averaging against the subprobability has variance $o(1)$, yielding a gain $\ge k - z_0 \gg h'$ with positive probability, contradicting the $O(h')$ expected-gain bound. Letting $\delta \downarrow 0$ proves~\eqref{eq:app-slope}.
+
+\subsection{Spatial estimate, sign exclusion, and variance projection}
+\label{app:proj}
+
+Set $T := -\ln(1 - H_{\mathrm{th}}/J_0)$, form $\mathcal{X}_s$ ($0 \le s \le T$) by adding each absent label independently with probability $u_s := \pi(e^s - 1)/(1 - \pi)$, and put $K_s V := \Exp[V(\mathcal{X}_s) \mid \mathcal{X}]$ and $\bar{V} := T^{-1}\int_0^T K_s V\,ds$. By~\eqref{eq:app-slope} and monotonicity, $\|\bar{V} - V\|_2 = O(H_{\mathrm{th}}/g) = o(s_n)$. Let $f_{\mathcal{B}}(W) := V(\mathcal{B} \cup \{W\}) - V(\mathcal{B})$ (the indicator that $W$ fits in some optimum residue), $a_{\mathcal{B}} := \Exp_W f_{\mathcal{B}}(W)$, $B_{\mathcal{X}}(W) := T^{-1}\int_0^T \Exp[f_{\mathcal{X}_s}(W) \mid \mathcal{X}]\,ds$, and $b_{\mathcal{X}} := \Exp_W B_{\mathcal{X}}(W)$. Differentiating gives $\partial_s K_s V = S_{\mathrm{lbl}}\frac{u_s'}{1 - u_s}\Exp[a_{\mathcal{X}_s} \mid \mathcal{X}]$, with coefficient $(1 + o(1))\mu$; integrating and applying~\eqref{eq:app-slope} yields
+\begin{equation}\label{eq:app-bX}
+  \frac{b_{\mathcal{X}}}{\Lambda/g} \longrightarrow 1 \qquad \text{in } L^2.
+\end{equation}
+
+Let $\mathcal{Y}$ be a $\rho_{\mathrm{cor}}$-correlated copy of $\mathcal{X}$ ($\rho_{\mathrm{cor}} \in [0, 1]$). We claim
+\begin{equation}\label{eq:app-spatial}
+  \int_0^1 \Exp\Exp_W\bigl[B_{\mathcal{X}}(W) B_{\mathcal{Y}}(W)\bigr]\,d\rho_{\mathrm{cor}}
+  \le (1 + o(1))\Bigl(\frac{\Lambda}{g}\Bigr)^2.
+\end{equation}
+Choose one deterministic representative per close class of optima in each enriched menu $\mathcal{X}_s, \mathcal{Y}_{s'}$. Its residual event has probability $Q = Q_V$, and the whole class union is sandwiched between this event and avoiding the representative's exterior (differing by $O(b^2 R_{\mathrm{pad}}/n)Q$). By fixed-order inclusion--exclusion and~\eqref{eq:app-res-inter}, for $m$ representatives with $mQ \le C_{\mathrm{tr}}$ the union probability is $1 - (1 - Q)^m + o(mQ)$, and for two far families the intersection probability is $[1 - (1 - Q_1)^{m_1}][1 - (1 - Q_2)^{m_2}] + o(m_1 Q_1 m_2 Q_2)$. Truncating at $\lceil C_{\mathrm{tr}}/Q\rceil$ representatives per side bounds the joint probability by $(1 + \varepsilon) a_{\mathcal{X}_s} a_{\mathcal{Y}_{s'}}$ whenever no retained cross pair is close (letting $C_{\mathrm{tr}}$ be large).
+
+To exclude a shared close class between $\mathcal{X}_s$ and $\mathcal{Y}_{s'}$, generate independent base menus $\mathcal{B}^+, \mathcal{B}^-$ and select each label via fair signs of cross-correlation $2\rho_{\mathrm{cor}} - 1$, predrawing independent enrichment masks (whp of total size $\le J_0/20$, with $\mathcal{B}^+ \cap \mathcal{B}^- = \varnothing$). In $\mathcal{B}^+ \cup \mathcal{B}^-$ plus both masks, whp no two candidates overlap in $[J_0/4, 3J_0/4]$ (by the middle bound of Lemma~\ref{lem:app-geom}), so overlap $> 3J_0/4$ is an equivalence relation independent of the signs. Retaining a representative in a union class forces at least $3J_0/4 - J_0/20$ prescribed signs among $J_0 + O(D_0)$ anchor coordinates, costing at most $e^{-c' J_0}$ on either side by Hoeffding. For sign events of probabilities $u, v$ and correlation $r$, the hypercontractive inequality bounds their joint probability by $(uv)^{1/(1 + |r|)}$ (via the one-bit inequality $u_0^2 + r v_0^2 \le (\Exp|u_0 \pm v_0|^{1 + r})^{2/(1 + r)}$ and tensorization). Summing over classes via Cauchy--Schwarz bounds the close-exception probability by $n^{O(1)}\exp[-c'' J_0\min(\rho_{\mathrm{cor}}, 1 - \rho_{\mathrm{cor}})]$, which is negligible outside end intervals of total length $2L^2/J_0 = o((\Lambda/g)^2)$. Integrating over $\rho_{\mathrm{cor}} \in [0, 1]$ and applying~\eqref{eq:app-bX} proves~\eqref{eq:app-spatial}.
+
+Finally, the Fourier--Walsh variance identity on a finite product space of bias $\pi$ gives
+\[
+  \Var\bar{V} = S_{\mathrm{lbl}}\pi(1 - \pi)\int_0^1 \Exp\Exp_W\bigl[\Delta_W \bar{V}(\mathcal{X})\,\Delta_W \bar{V}(\mathcal{Y})\bigr]\,d\rho_{\mathrm{cor}}.
+\]
+Since $\Delta_W \bar{V} = B_{\mathcal{X}}(W)$ when $W \notin \mathcal{X}$ (and $|\Delta_W \bar{V}| \le 1$),~\eqref{eq:app-spatial} gives $\Var\bar{V} \le (1 + o(1))s_n^2$, while $\Cov(\bar{V}, N) = S_{\mathrm{lbl}}\pi(1 - \pi)\Exp\Exp_W\Delta_W\bar{V} \sim \mu\Lambda/g$ by~\eqref{eq:app-bX}. Subtracting the linear projection onto $N$ (with $\Var N \sim \mu$) and using $\|V - \bar{V}\|_2 = o(s_n)$ proves
+\begin{equation}\label{eq:app-proj}
+  V - c_b = \frac{\Lambda}{g}(N - \mu) + o_{L^2}(s_n),
+\end{equation}
+yielding~\eqref{eq:ind-proj} since $N \sim \Bin(S_{\mathrm{lbl}}, \pi)$ with $\mu \to \infty$.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\small\raggedright
+
+\bibitem{BehagueIlkovicMontgomery2025}
+N.~Behague, T.~Il'kovi\v{c}, and R.~Montgomery,
+\emph{A proof of the Kim--Vu sandwich conjecture},
+preprint, \texttt{arXiv:2510.20765v2} (2025).
+
+\bibitem{BenShimonKrivelevich2007}
+S.~Ben-Shimon and M.~Krivelevich,
+\emph{Random regular graphs of non-constant degree: concentration of the chromatic number},
+Discrete Math.\ \textbf{309} (2009), 4149--4161; \texttt{arXiv:math/0511343}.
+
+\bibitem{ChenLiuYan2026}
+X.~Chen, H.~Liu, and Z.~Yan,
+\emph{Correspondence colourings of dense random graphs},
+preprint, \texttt{arXiv:2612.27872v2} (2026).
+
+\bibitem{COIKZ2026}
+A.~Coja-Oghlan, M.~Isaev, M.~Kang, and A.~Zakharov,
+\emph{Sharp concentration of the chromatic number of random graphs},
+preprint, \texttt{arXiv:2610.33678} (2026).
+
+\bibitem{GaoIsaevMcKay2022}
+P.~Gao, M.~Isaev, and B.~D.~McKay,
+\emph{Sandwiching random regular graphs between binomial random graphs},
+J.\ Combin.\ Theory Ser.\ B \textbf{157} (2022), 205--252; \texttt{arXiv:1906.02886v5}.
+
+\bibitem{GaoIsaevMcKay2026}
+P.~Gao, M.~Isaev, and B.~D.~McKay,
+\emph{Kim--Vu's sandwich conjecture is true for $d \gg \log^4 n$},
+preprint, \texttt{arXiv:2011.09449v6} (Dec.\ 19, 2026).
+
+\bibitem{Heckel2018}
+A.~Heckel,
+\emph{The chromatic number of dense random graphs},
+Random Structures Algorithms \textbf{53} (2018), 140--182; \texttt{arXiv:1603.04836}.
+
+\bibitem{HeckelRiordan2023}
+A.~Heckel and O.~Riordan,
+\emph{How does the chromatic number of a random graph vary?},
+J.\ Lond.\ Math.\ Soc.\ \textbf{108} (2023), 1769--1815; \texttt{arXiv:2103.14014}.
+
+\bibitem{Kurz2026AlphaGnd}
+J.~Kurz,
+\emph{Two-Point Concentration of the Independence Number of Random Regular Graphs},
+preprint (Dec.\ 2026), \url{https://github.com/jameskurz-personal/independence-number-random-regular-graphs}.
+
+\bibitem{Kurz2026ChiV62}
+J.~Kurz,
+\emph{Fluctuations, Phase Transitions, and Limit Laws for the Chromatic Number of Random Graphs},
+v6.2.0, Zenodo \texttt{doi:10.5281/zenodo.25772324} and Hexagon Math \texttt{2612.08071v4} (Dec.\ 2026).
+
+\bibitem{Kurz2026ChiV7}
+J.~Kurz,
+\emph{Fluctuations, Phase Transitions, and Limit Laws for the Chromatic Number of Random Graphs},
+v7.0.0, preprint (Dec.\ 2026), \url{https://github.com/jameskurz-personal/chromatic-number-random-graphs}.
+
+\bibitem{Kurz2026ChiF}
+J.~Kurz,
+\emph{The Fractional Chromatic Number of Dense Random Graphs},
+preprint (Dec.\ 2026), \url{https://github.com/jameskurz-personal/fractional-chromatic-number-random-graphs}.
+
+\bibitem{Kurz2026ListGap}
+J.~Kurz,
+\emph{An Additive Bound for the List-Chromatic Gap and Correspondence Colouring of Dense Random Graphs},
+preprint (Dec.\ 2026), \url{https://github.com/jameskurz-personal/list-chromatic-gap-random-graphs}.
+
+\bibitem{LiebenauWormald2017}
+A.~Liebenau and N.~Wormald,
+\emph{Asymptotic enumeration of graphs by degree sequence, and the degree sequence of a random graph},
+preprint, \texttt{arXiv:1702.08373} (2017).
+
+\bibitem{McKay2010}
+B.~D.~McKay,
+\emph{Subgraphs of dense random graphs with specified degrees},
+Combin.\ Probab.\ Comput.\ \textbf{20} (2011), 413--433; \texttt{arXiv:1002.3018}.
+
+\bibitem{Portier2026}
+L.~Portier,
+\emph{Upper sandwiching random regular graphs},
+preprint, \texttt{arXiv:2610.28395v1} (Oct.\ 2026).
+
+\end{thebibliography}
+
+\end{document}
